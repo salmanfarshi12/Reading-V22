@@ -1,0 +1,3324 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#0F294A" />
+  <meta name="description" content="ReadMate — Read • Listen • Learn. পড়ুন, শুনুন, শিখুন। শিক্ষার্থীদের জন্য স্মার্ট রিডিং, উচ্চারণ শিক্ষা, OCR ও PDF পাঠ সহায়ক অ্যাপ।" />
+  <title>ReadMate — Read • Listen • Learn</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+
+  <!-- Google Fonts: Bangla (Hind Siliguri), English (Plus Jakarta Sans), Arabic (Amiri) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tesseract.js v5 for OCR -->
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js" defer></script>
+  <!-- PDF.js v3.11 for PDF Rendering & Text Extraction -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js" defer></script>
+
+  <style>
+    :root {
+      --primary: #0F294A;
+      --primary-light: #1E4273;
+      --secondary: #0D9488;
+      --secondary-hover: #0F766E;
+      --accent: #38BDF8;
+      --accent-soft: #E0F2FE;
+      --bg-main: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-input: #F1F5F9;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --border: #E2E8F0;
+      --danger: #EF4444;
+      --warning: #F59E0B;
+      --success: #10B981;
+      --shadow: 0 4px 16px rgba(15, 41, 74, 0.06);
+      --radius: 16px;
+      --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', sans-serif;
+      --font-arabic: 'Amiri', serif;
+      --base-font-size: 16px;
+    }
+
+    [data-theme="dark"] {
+      --primary: #1E3A5F;
+      --primary-light: #2B5284;
+      --secondary: #14B8A6;
+      --secondary-hover: #0D9488;
+      --accent: #38BDF8;
+      --accent-soft: #1E293B;
+      --bg-main: #0B1120;
+      --bg-card: #131C31;
+      --bg-input: #1E293B;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --border: #26334D;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: var(--base-font-size);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+      padding-bottom: 76px;
+    }
+
+    @media (min-width: 900px) {
+      body {
+        padding-bottom: 0;
+        padding-left: 260px;
+      }
+    }
+
+    /* Typography & RTL */
+    .arabic-text {
+      font-family: var(--font-arabic);
+      direction: rtl;
+      unicode-bidi: isolate;
+      line-height: 2;
+      font-size: 1.35rem;
+    }
+
+    .bismillah-banner {
+      text-align: center;
+      font-family: var(--font-arabic);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: linear-gradient(135deg, var(--accent-soft), var(--bg-card));
+      padding: 14px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      letter-spacing: 0.5px;
+    }
+
+    [data-theme="dark"] .bismillah-banner {
+      color: #7DD3FC;
+    }
+
+    /* Sidebar Navigation (Desktop) */
+    .sidebar {
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 260px;
+        height: 100vh;
+        background: var(--bg-card);
+        border-right: 1px solid var(--border);
+        padding: 20px 14px;
+        z-index: 100;
+        overflow-y: auto;
+      }
+    }
+
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0F294A, #0D9488);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.25rem;
+      flex-shrink: 0;
+    }
+
+    .brand-info h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--text-main);
+    }
+
+    .brand-info span {
+      font-size: 0.78rem;
+      color: var(--secondary);
+      font-weight: 600;
+    }
+
+    .nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover {
+      background: var(--bg-input);
+      color: var(--text-main);
+    }
+
+    .nav-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    /* Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 100;
+      padding: 4px;
+    }
+
+    @media (min-width: 900px) {
+      .bottom-nav {
+        display: none;
+      }
+    }
+
+    .b-nav-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 6px 2px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+
+    .b-nav-btn.active {
+      color: var(--secondary);
+    }
+
+    .b-nav-btn svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    /* Top Mobile Header */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 90;
+    }
+
+    @media (min-width: 900px) {
+      .top-bar .mobile-brand {
+        display: none;
+      }
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .status-dot.offline {
+      background: var(--warning);
+    }
+
+    /* Main Container & Sections */
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      flex: 1;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 700px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--secondary);
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Quick Actions */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .quick-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .quick-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 20px 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.18s, border-color 0.18s;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .quick-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--secondary);
+    }
+
+    .quick-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: var(--accent-soft);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    [data-theme="dark"] .quick-icon {
+      color: var(--accent);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      min-height: 42px;
+      text-decoration: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-light);
+    }
+
+    .btn-secondary {
+      background: var(--secondary);
+      color: #FFFFFF;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--secondary-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-card);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background: var(--bg-input);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      min-height: 34px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    textarea, input[type="text"], input[type="url"], input[type="number"], select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus, input:focus, select:focus {
+      border-color: var(--secondary);
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.75;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text-muted);
+    }
+
+    /* Highlight Reading Box */
+    .highlight-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      min-height: 120px;
+      max-height: 300px;
+      overflow-y: auto;
+      line-height: 1.9;
+      font-size: 1.08rem;
+      margin-top: 14px;
+    }
+
+    .sentence-span {
+      padding: 3px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .sentence-span:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    .sentence-span.active-sentence {
+      background: #FDE047;
+      color: #0F172A;
+      font-weight: 600;
+    }
+
+    /* Notice Banner */
+    .notice-banner {
+      background: linear-gradient(135deg, #0F294A, #1E4273);
+      color: #FFFFFF;
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--secondary);
+      border-radius: var(--radius);
+      padding: 30px 16px;
+      text-align: center;
+      background: var(--bg-input);
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .dropzone.dragover {
+      background: var(--accent-soft);
+    }
+
+    /* Progress Bar */
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: var(--bg-input);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 10px 0;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--secondary), var(--accent));
+      transition: width 0.2s;
+    }
+
+    /* Preview Media */
+    .preview-container {
+      position: relative;
+      max-width: 100%;
+      overflow: auto;
+      background: #000;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 14px 0;
+    }
+
+    .preview-container canvas, .preview-container img, .preview-container video {
+      max-width: 100%;
+      max-height: 420px;
+      display: block;
+    }
+
+    /* Alert & Toast */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      margin: 10px 0;
+      border-left: 4px solid var(--warning);
+      background: var(--bg-input);
+    }
+
+    .alert-danger {
+      border-left-color: var(--danger);
+    }
+
+    .alert-info {
+      border-left-color: var(--accent);
+    }
+
+    #toast-container {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 320px;
+    }
+
+    .toast {
+      background: var(--primary);
+      color: #fff;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      animation: fadeIn 0.2s ease;
+    }
+
+    /* List Items */
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: var(--bg-main);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary);
+    }
+
+    [data-theme="dark"] .badge {
+      color: var(--accent);
+    }
+
+    /* Footer */
+    .app-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border);
+      padding: 24px 16px;
+      text-align: center;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 30px;
+    }
+
+    .app-footer a {
+      color: var(--secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .app-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Print Styles */
+    @media print {
+      .sidebar, .bottom-nav, .top-bar, .no-print {
+        display: none !important;
+      }
+      body {
+        padding: 0;
+        background: #fff;
+        color: #000;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Desktop Sidebar Navigation -->
+  <aside class="sidebar" aria-label="Main Navigation">
+    <div class="brand-box">
+      <div class="brand-logo">RM</div>
+      <div class="brand-info">
+        <h1>ReadMate</h1>
+        <span>Read • Listen • Learn</span>
+      </div>
+    </div>
+    <ul class="nav-list" id="desktop-nav">
+      <li><button class="nav-btn active" data-target="home">🏠 হোম ড্যাশবোর্ড</button></li>
+      <li><button class="nav-btn" data-target="reader">📖 স্মার্ট টেক্সট রিডার</button></li>
+      <li><button class="nav-btn" data-target="ocr">🖼️ ছবি থেকে লেখা (OCR)</button></li>
+      <li><button class="nav-btn" data-target="camera">📷 লাইভ ক্যামেরা স্ক্যানার</button></li>
+      <li><button class="nav-btn" data-target="pdf">📄 PDF রিডার</button></li>
+      <li><button class="nav-btn" data-target="pronunciation">🗣️ উচ্চারণ ল্যাব</button></li>
+      <li><button class="nav-btn" data-target="practice">🔁 বাক্য অনুশীলন</button></li>
+      <li><button class="nav-btn" data-target="library">📚 আমার লাইব্রেরি</button></li>
+      <li><button class="nav-btn" data-target="notes">📝 ব্যক্তিগত নোটস</button></li>
+      <li><button class="nav-btn" data-target="history">🕒 পড়ার ইতিহাস</button></li>
+      <li><button class="nav-btn" data-target="reports">📊 পরিসংখ্যান ও রিপোর্ট</button></li>
+      <li><button class="nav-btn" data-target="profile">👤 প্রোফাইল</button></li>
+      <li><button class="nav-btn" data-target="settings">⚙️ সেটিংস</button></li>
+    </ul>
+  </aside>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="mobile-brand" style="display:flex;align-items:center;gap:10px;">
+      <div class="brand-logo" style="width:34px;height:34px;font-size:1rem;">RM</div>
+      <div>
+        <strong style="font-size:1.05rem;display:block;line-height:1.1;">ReadMate</strong>
+        <small style="color:var(--secondary);font-weight:600;font-size:0.75rem;">পড়ুন, শুনুন, শিখুন</small>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;margin-left:auto;">
+      <div class="status-pill" id="network-status" title="ইন্টারনেট সংযোগের অবস্থা">
+        <span class="status-dot" id="status-dot"></span>
+        <span id="status-text">অনলাইন</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="theme-toggle-top" aria-label="ডার্ক বা লাইট মোড পরিবর্তন">🌓 থিম</button>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="container">
+
+    <!-- ==================== 1. HOME DASHBOARD ==================== -->
+    <section id="sec-home" class="page-section active">
+      <div class="bismillah-banner" aria-label="বিসমিল্লাহির রাহমানির রাহিম">
+        بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+      </div>
+
+      <!-- Editable Notice Banner -->
+      <div id="home-notice-container"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 style="font-size:1.35rem;">স্বাগতম, <span id="home-user-name">Salman Farshi</span>! 👋</h2>
+            <p style="color:var(--text-muted);font-size:0.92rem;">ReadMate — পড়ুন, শুনুন, শিখুন। আজ আপনি কী পড়তে বা শিখতে চান?</p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('settings')">📢 নোটিশ এডিট</button>
+        </div>
+
+        <div class="grid-3">
+          <div class="stat-card">
+            <div class="stat-value" id="dash-today-sessions">0</div>
+            <div class="stat-label">আজকের সেশন</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="dash-total-time">0 মিনিট</div>
+            <div class="stat-label">মোট পড়ার সময়</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="dash-total-words">0</div>
+            <div class="stat-label">মোট পঠিত শব্দ</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom:12px;font-size:1.1rem;">দ্রুত শুরু করুন (Quick Actions)</h3>
+      <div class="quick-grid" style="margin-bottom:22px;">
+        <button class="quick-btn" onclick="navigateTo('reader')">
+          <div class="quick-icon">📖</div>
+          <span>Read Text<br><small style="color:var(--text-muted);font-weight:400;">লেখা পড়ুন ও শুনুন</small></span>
+        </button>
+        <button class="quick-btn" onclick="navigateTo('ocr')">
+          <div class="quick-icon">🖼️</div>
+          <span>Scan Image<br><small style="color:var(--text-muted);font-weight:400;">ছবি থেকে লেখা বের করুন</small></span>
+        </button>
+        <button class="quick-btn" onclick="navigateTo('camera')">
+          <div class="quick-icon">📷</div>
+          <span>Open Camera<br><small style="color:var(--text-muted);font-weight:400;">বইয়ের পাতা স্ক্যান করুন</small></span>
+        </button>
+        <button class="quick-btn" onclick="navigateTo('pdf')">
+          <div class="quick-icon">📄</div>
+          <span>Read PDF<br><small style="color:var(--text-muted);font-weight:400;">PDF ফাইল পড়ুন</small></span>
+        </button>
+        <button class="quick-btn" onclick="navigateTo('pronunciation')">
+          <div class="quick-icon">🗣️</div>
+          <span>Pronunciation Lab<br><small style="color:var(--text-muted);font-weight:400;">শব্দের অর্থ ও উচ্চারণ</small></span>
+        </button>
+        <button class="quick-btn" onclick="navigateTo('library')">
+          <div class="quick-icon">📚</div>
+          <span>My Library<br><small style="color:var(--text-muted);font-weight:400;">সংরক্ষিত ফাইল ও নোট</small></span>
+        </button>
+      </div>
+
+      <!-- Custom User Buttons on Home -->
+      <div id="custom-buttons-home" class="btn-group" style="margin-bottom:20px;"></div>
+
+      <!-- Recent History -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🕒 সাম্প্রতিক পড়ার ইতিহাস</h3>
+          <button class="btn btn-outline btn-sm" onclick="navigateTo('history')">সব দেখুন</button>
+        </div>
+        <div id="home-recent-history">
+          <p style="color:var(--text-muted);">এখনো কোনো পড়ার ইতিহাস তৈরি হয়নি।</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. SMART TEXT READER ==================== -->
+    <section id="sec-reader" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📖 স্মার্ট টেক্সট রিডার (Smart Text Reader)</h2>
+          <span class="badge" id="detected-lang-badge">ভাষা: স্বয়ংক্রিয়</span>
+        </div>
+
+        <div class="btn-group" style="margin-bottom:10px;">
+          <button class="btn btn-outline btn-sm" id="btn-paste-text">📋 পেস্ট (Paste)</button>
+          <button class="btn btn-outline btn-sm" id="btn-select-all">☑️ সব নির্বাচন</button>
+          <button class="btn btn-outline btn-sm" id="btn-copy-text">📄 কপি করুন</button>
+          <button class="btn btn-outline btn-sm" id="btn-clear-text">🗑️ মুছে ফেলুন</button>
+          <button class="btn btn-secondary btn-sm" id="btn-save-reader-lib">💾 লাইব্রেরিতে সেভ</button>
+          <button class="btn btn-outline btn-sm" id="btn-send-practice">🔁 বাক্য অনুশীলনে পাঠান</button>
+        </div>
+
+        <label for="reader-textarea">এখানে বাংলা, ইংরেজি বা আরবি লেখা লিখুন বা পেস্ট করুন:</label>
+        <textarea id="reader-textarea" placeholder="উদাহরণ: Reading is a wonderful habit. পড়া মানুষের জ্ঞান বৃদ্ধি করে। الْعِلْمُ نُورٌ"></textarea>
+
+        <!-- Live Text Stats -->
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:8px;font-size:0.85rem;color:var(--text-muted);">
+          <span>শব্দ: <strong id="stat-words">0</strong></span>
+          <span>অক্ষর: <strong id="stat-chars">0</strong></span>
+          <span>বাক্য: <strong id="stat-sentences">0</strong></span>
+          <span>অনুচ্ছেদ: <strong id="stat-paragraphs">0</strong></span>
+        </div>
+
+        <!-- Voice Controls -->
+        <div class="grid-2" style="margin-top:16px;">
+          <div>
+            <label for="tts-lang">ভাষা নির্বাচন (Language):</label>
+            <select id="tts-lang">
+              <option value="auto">Auto Detect (স্বয়ংক্রিয়)</option>
+              <option value="bn-BD">বাংলা (Bangla)</option>
+              <option value="en-US">English (ইংরেজি)</option>
+              <option value="ar-SA">العربية (আরবি)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tts-voice">ভয়েস নির্বাচন (Available Browser Voices):</label>
+            <select id="tts-voice">
+              <option value="">লোড হচ্ছে...</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top:12px;">
+          <div>
+            <label for="tts-speed">পড়ার গতি (Speed): <strong id="speed-val">1.0x</strong></label>
+            <select id="tts-speed">
+              <option value="0.5">0.5x (খুব ধীরে)</option>
+              <option value="0.75">0.75x (ধীরে)</option>
+              <option value="1" selected>1.0x (স্বাভাবিক)</option>
+              <option value="1.25">1.25x (দ্রুত)</option>
+              <option value="1.5">1.5x (খুব দ্রুত)</option>
+            </select>
+          </div>
+          <div>
+            <label for="tts-pitch">কণ্ঠস্বরের পিচ (Pitch): <strong id="pitch-val">1.0</strong></label>
+            <input type="range" id="tts-pitch" min="0.6" max="1.4" step="0.1" value="1.0" />
+          </div>
+        </div>
+
+        <div id="tts-error-box" class="alert alert-danger" style="display:none;"></div>
+
+        <!-- Playback Buttons -->
+        <div class="btn-group" style="margin-top:16px;">
+          <button class="btn btn-secondary" id="btn-tts-play">▶️ শুনুন (Play)</button>
+          <button class="btn btn-outline" id="btn-tts-pause">⏸️ বিরতি (Pause)</button>
+          <button class="btn btn-outline" id="btn-tts-resume">⏯️ আবার চালু (Resume)</button>
+          <button class="btn btn-danger" id="btn-tts-stop">⏹️ থামুন (Stop)</button>
+          <button class="btn btn-outline" id="btn-tts-replay">🔄 পুনরায় (Replay)</button>
+          <button class="btn btn-outline" id="btn-tts-prev">⏮️ আগের বাক্য</button>
+          <button class="btn btn-outline" id="btn-tts-next">⏭️ পরের বাক্য</button>
+        </div>
+
+        <!-- Share & Export -->
+        <div class="btn-group" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border);">
+          <button class="btn btn-outline btn-sm" id="btn-share-text">📤 শেয়ার করুন</button>
+          <button class="btn btn-outline btn-sm" id="btn-export-txt">⬇️ TXT ডাউনলোড</button>
+          <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ প্রিন্ট</button>
+        </div>
+
+        <!-- Highlight Reading Mode Display -->
+        <div style="margin-top:18px;">
+          <label>হাইলাইট রিডিং মোড (বাক্যে ক্লিক করেও শুনতে পারবেন):</label>
+          <div class="highlight-box" id="highlight-container" aria-live="polite">
+            <span style="color:var(--text-muted);">উপরে লেখা লিখলে প্রতিটি বাক্য এখানে হাইলাইট আকারে দেখা যাবে।</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. IMAGE TO TEXT (OCR) ==================== -->
+    <section id="sec-ocr" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🖼️ ছবি থেকে লেখা শনাক্তকরণ (Image OCR)</h2>
+          <span class="badge">Tesseract.js Offline/Online</span>
+        </div>
+
+        <div class="alert alert-info">
+          <strong>দ্রষ্টব্য:</strong> প্রথমবার কোনো ভাষার (বাংলা/আরবি/ইংরেজি) OCR চালানোর জন্য ইন্টারনেট সংযোগ প্রয়োজন হবে যাতে ভাষার ডেটা ডাউনলোড হয়ে ক্যাশ হতে পারে। OCR ফলাফলে সামান্য বানান ভুল থাকতে পারে, তাই নিচের বক্স থেকে তা সংশোধন করে নিতে পারবেন।
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <label for="ocr-lang">ছবির ভাষা নির্বাচন করুন:</label>
+            <select id="ocr-lang">
+              <option value="eng">English (ইংরেজি)</option>
+              <option value="ben">বাংলা (Bangla)</option>
+              <option value="ara">العربية (আরবি)</option>
+              <option value="ben+eng">বাংলা + English</option>
+              <option value="ara+eng">العربية + English</option>
+            </select>
+          </div>
+          <div>
+            <label for="ocr-mode">সনাক্তকরণ মোড:</label>
+            <select id="ocr-mode">
+              <option value="standard">সাধারণ ছাপা লেখা (Standard Print)</option>
+              <option value="handwriting">হাতের লেখা (Experimental Contrast Boost)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Dropzone -->
+        <div class="dropzone" id="ocr-dropzone" tabindex="0" role="button" aria-label="ছবি আপলোড করুন">
+          <p style="font-size:1.1rem;font-weight:700;">📁 ছবি নির্বাচন করুন অথবা এখানে টেনে ছাড়ুন (Drag & Drop)</p>
+          <p style="font-size:0.85rem;color:var(--text-muted);margin-top:4px;">সমর্থিত ফরম্যাট: JPG, JPEG, PNG, WEBP</p>
+          <input type="file" id="ocr-file-input" accept="image/jpeg,image/png,image/webp" hidden />
+        </div>
+
+        <!-- Image Manipulation & Preview -->
+        <div id="ocr-editor-area" style="display:none;margin-top:16px;">
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" id="btn-img-rotate-left">↺ বামে ঘোরান</button>
+            <button class="btn btn-outline btn-sm" id="btn-img-rotate-right">↻ ডানে ঘোরান</button>
+            <button class="btn btn-outline btn-sm" id="btn-img-crop-center">✂️ মাঝের অংশ ক্রপ</button>
+            <button class="btn btn-outline btn-sm" id="btn-img-reset">🔄 আসল ছবি</button>
+            <button class="btn btn-outline btn-sm" id="btn-img-replace">🖼️ ছবি পরিবর্তন</button>
+            <button class="btn btn-danger btn-sm" id="btn-img-remove">🗑️ সরান</button>
+          </div>
+
+          <div class="preview-container">
+            <canvas id="ocr-canvas"></canvas>
+          </div>
+
+          <button class="btn btn-secondary" id="btn-run-ocr" style="width:100%;">🔍 লেখা শনাক্ত করুন (Extract Text)</button>
+        </div>
+
+        <!-- OCR Progress -->
+        <div id="ocr-progress-box" style="display:none;margin-top:14px;">
+          <div style="display:flex;justify-content:space-between;font-size:0.88rem;font-weight:600;">
+            <span id="ocr-status-msg">প্রস্তুত হচ্ছে...</span>
+            <span id="ocr-percent">0%</span>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar" id="ocr-progress-bar"></div>
+          </div>
+        </div>
+
+        <!-- Extracted Text Result -->
+        <div id="ocr-result-box" style="margin-top:18px;">
+          <div class="card-header">
+            <label for="ocr-output-text" style="margin:0;">শনাক্তকৃত লেখা (প্রয়োজনে এডিট করুন):</label>
+            <span class="badge" id="ocr-confidence-badge">Confidence: --</span>
+          </div>
+          <textarea id="ocr-output-text" placeholder="ছবি থেকে শনাক্ত করা লেখা এখানে দেখা যাবে..."></textarea>
+          <div class="btn-group" style="margin-top:10px;">
+            <button class="btn btn-primary btn-sm" id="btn-ocr-read">🔊 পড়ে শোনান</button>
+            <button class="btn btn-secondary btn-sm" id="btn-ocr-to-reader">📖 স্মার্ট রিডারে নিন</button>
+            <button class="btn btn-outline btn-sm" id="btn-ocr-copy">📋 কপি করুন</button>
+            <button class="btn btn-outline btn-sm" id="btn-ocr-save">💾 লাইব্রেরিতে সেভ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LIVE CAMERA SCANNER ==================== -->
+    <section id="sec-camera" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📷 লাইভ ক্যামেরা স্ক্যানার (Camera Scanner)</h2>
+          <span class="badge">HTTPS Required</span>
+        </div>
+
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">
+          বই বা কাগজের পাতা সরাসরি ক্যামেরায় ধরে ছবি তুলুন এবং লেখা বের করুন। নিরাপত্তার কারণে ব্রাউজারে ক্যামেরা চালাতে <strong>HTTPS</strong> সংযোগ (যেমন GitHub Pages) প্রয়োজন।
+        </p>
+
+        <div id="camera-error-box" class="alert alert-danger" style="display:none;"></div>
+
+        <div class="btn-group" style="margin-bottom:12px;">
+          <button class="btn btn-secondary" id="btn-cam-start">📸 ক্যামেরা চালু করুন</button>
+          <button class="btn btn-outline" id="btn-cam-switch" disabled>🔄 ক্যামেরা বদলান (Front/Back)</button>
+          <button class="btn btn-danger" id="btn-cam-stop" disabled>⏹️ ক্যামেরা বন্ধ করুন</button>
+        </div>
+
+        <div class="preview-container" id="cam-video-wrap" style="display:none;">
+          <video id="cam-video" autoplay playsinline></video>
+        </div>
+
+        <div id="cam-capture-controls" style="display:none;margin-bottom:14px;">
+          <button class="btn btn-primary" id="btn-cam-capture" style="width:100%;">⏺️ ছবি তুলুন (Capture Photo)</button>
+        </div>
+
+        <!-- Captured Photo Preview -->
+        <div id="cam-captured-area" style="display:none;">
+          <label>তোলা ছবির প্রিভিউ:</label>
+          <div class="preview-container">
+            <canvas id="cam-canvas"></canvas>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary" id="btn-cam-extract">🔍 এই ছবি থেকে লেখা বের করুন (OCR)</button>
+            <button class="btn btn-outline" id="btn-cam-retake">🔁 আবার ছবি তুলুন (Retake)</button>
+          </div>
+        </div>
+
+        <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+          <p style="font-size:0.88rem;color:var(--text-muted);">ক্যামেরা কাজ না করলে বা পারমিশন না থাকলে সরাসরি গ্যালারি থেকে ছবি আপলোড করুন:</p>
+          <button class="btn btn-outline btn-sm" style="margin-top:8px;" onclick="navigateTo('ocr')">🖼️ ছবি আপলোড পেজে যান</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. PDF READER ==================== -->
+    <section id="sec-pdf" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📄 স্মার্ট PDF রিডার (PDF Reader & OCR)</h2>
+          <span class="badge" id="pdf-page-info">পৃষ্ঠা: 0 / 0</span>
+        </div>
+
+        <div style="margin-bottom:14px;">
+          <label for="pdf-file-input">আপনার ডিভাইস থেকে PDF ফাইল নির্বাচন করুন:</label>
+          <input type="file" id="pdf-file-input" accept="application/pdf" />
+        </div>
+
+        <div id="pdf-workspace" style="display:none;">
+          <!-- PDF Navigation & Zoom Controls -->
+          <div class="btn-group" style="margin-bottom:12px;">
+            <button class="btn btn-outline btn-sm" id="btn-pdf-prev">⬅️ আগের পৃষ্ঠা</button>
+            <input type="number" id="pdf-page-num" min="1" value="1" style="width:80px;padding:6px 10px;" aria-label="পৃষ্ঠা নম্বর" />
+            <button class="btn btn-outline btn-sm" id="btn-pdf-go">যান</button>
+            <button class="btn btn-outline btn-sm" id="btn-pdf-next">পরের পৃষ্ঠা ➡️</button>
+            <button class="btn btn-outline btn-sm" id="btn-pdf-zoom-out">➖ জুম আউট</button>
+            <button class="btn btn-outline btn-sm" id="btn-pdf-zoom-in">➕ জুম ইন</button>
+            <button class="btn btn-secondary btn-sm" id="btn-pdf-save-lib">💾 PDF লাইব্রেরিতে সেভ</button>
+          </div>
+
+          <!-- PDF Canvas Preview -->
+          <div class="preview-container" style="background:#334155;padding:10px;">
+            <canvas id="pdf-render-canvas"></canvas>
+          </div>
+
+          <!-- Extraction Controls -->
+          <div class="btn-group" style="margin:12px 0;">
+            <button class="btn btn-primary" id="btn-pdf-extract-text">📝 এই পৃষ্ঠার লেখা বের করুন</button>
+            <select id="pdf-ocr-lang" style="width:auto;">
+              <option value="eng">স্ক্যান OCR ভাষা: English</option>
+              <option value="ben">স্ক্যান OCR ভাষা: বাংলা</option>
+              <option value="ara">স্ক্যান OCR ভাষা: العربية</option>
+            </select>
+            <button class="btn btn-secondary" id="btn-pdf-ocr-page">🔍 স্ক্যান করা পৃষ্ঠা OCR করুন</button>
+          </div>
+
+          <div id="pdf-ocr-status" style="font-size:0.88rem;color:var(--secondary);font-weight:600;margin-bottom:8px;"></div>
+
+          <label for="pdf-extracted-text">এই পৃষ্ঠার লেখা:</label>
+          <textarea id="pdf-extracted-text" placeholder="পৃষ্ঠা থেকে বের করা লেখা এখানে দেখাবে..."></textarea>
+
+          <div class="btn-group" style="margin-top:10px;">
+            <button class="btn btn-secondary btn-sm" id="btn-pdf-read-aloud">🔊 এই পৃষ্ঠা পড়ে শোনান</button>
+            <button class="btn btn-outline btn-sm" id="btn-pdf-to-reader">📖 স্মার্ট রিডারে খুলুন</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. PRONUNCIATION LAB ==================== -->
+    <section id="sec-pronunciation" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🗣️ উচ্চারণ ল্যাব (Pronunciation Lab)</h2>
+          <span class="badge">English & Arabic</span>
+        </div>
+
+        <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:14px;">
+          যেকোনো ইংরেজি বা আরবি শব্দ লিখুন। শব্দটির সঠিক উচ্চারণ শুনুন, বাংলা অর্থ ও আনুমানিক বাংলা উচ্চারণ দেখুন এবং শব্দটি সংরক্ষণ করুন।
+        </p>
+
+        <div class="grid-2" style="margin-bottom:12px;">
+          <div>
+            <label for="pron-word-input">শব্দ লিখুন (Word):</label>
+            <input type="text" id="pron-word-input" placeholder="যেমন: Beautiful, Book, Knowledge অথবা كِتَابٌ" />
+          </div>
+          <div>
+            <label for="pron-lang-select">ভাষা (Language):</label>
+            <select id="pron-lang-select">
+              <option value="auto">স্বয়ংক্রিয় (Auto Detect)</option>
+              <option value="en-US">English (ইংরেজি)</option>
+              <option value="ar-SA">العربية (আরবি)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-pron-search">🔍 অর্থ ও উচ্চারণ দেখুন</button>
+          <button class="btn btn-secondary" id="btn-pron-listen">🔊 শব্দটি শুনুন</button>
+          <button class="btn btn-outline" id="btn-pron-slow">🐢 ধীরে শুনুন (0.6x)</button>
+          <button class="btn btn-outline" id="btn-pron-save">⭐ শব্দ সংরক্ষণ করুন</button>
+        </div>
+
+        <!-- Result Card -->
+        <div id="pron-result-card" class="card" style="margin-top:18px;background:var(--bg-input);display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <h3 id="pron-res-word" style="font-size:1.6rem;color:var(--primary);">--</h3>
+            <span class="badge" id="pron-res-lang">--</span>
+          </div>
+          <p style="margin-top:10px;"><strong>বাংলা অর্থ:</strong> <span id="pron-res-meaning">--</span></p>
+          <p style="margin-top:6px;"><strong>আনুমানিক বাংলা উচ্চারণ:</strong> <span id="pron-res-bn-pron" style="color:var(--secondary);font-weight:700;">--</span></p>
+          <p id="pron-res-phonetic-row" style="margin-top:6px;display:none;"><strong>IPA / Phonetic:</strong> <span id="pron-res-phonetic">--</span></p>
+          <p style="font-size:0.8rem;color:var(--text-muted);margin-top:12px;">
+            * নোট: বাংলা বানানে সব ইংরেজি ও আরবি ধ্বনি শতভাগ নিখুঁতভাবে প্রকাশ করা সম্ভব নয়; সঠিক উচ্চারণের জন্য অডিও শুনুন।
+          </p>
+        </div>
+
+        <!-- Quick Sample Words -->
+        <div style="margin-top:18px;">
+          <label>নমুনা শব্দ (ক্লিক করে পরীক্ষা করুন):</label>
+          <div class="btn-group">
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('Beautiful')">Beautiful</button>
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('Book')">Book</button>
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('Knowledge')">Knowledge</button>
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('كِتَابٌ')">كِتَابٌ</button>
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('اَلْحَمْدُ لِلَّهِ')">اَلْحَمْدُ لِلَّهِ</button>
+            <button class="btn btn-outline btn-sm" onclick="quickLookup('مَدْرَسَةٌ')">مَدْرَسَةٌ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. SENTENCE PRACTICE ==================== -->
+    <section id="sec-practice" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🔁 বাক্য অনুশীলন মোড (Sentence Practice)</h2>
+          <span class="badge" id="prac-counter">বাক্য: 0 / 0</span>
+        </div>
+
+        <label for="prac-source-text">অনুশীলনের জন্য অনুচ্ছেদ লিখুন:</label>
+        <textarea id="prac-source-text" style="min-height:110px;" placeholder="এখানে একাধিক বাক্য লিখুন অথবা স্মার্ট রিডার থেকে পাঠান..."></textarea>
+        <button class="btn btn-primary btn-sm" id="btn-prac-load" style="margin-top:8px;">📥 বাক্যগুলো লোড করুন</button>
+
+        <div id="prac-stage" style="display:none;margin-top:18px;">
+          <div class="card" style="background:var(--bg-input);text-align:center;padding:24px 16px;">
+            <p id="prac-current-sentence" style="font-size:1.3rem;font-weight:600;line-height:1.8;">--</p>
+            <div id="prac-difficult-words" style="margin-top:12px;"></div>
+          </div>
+
+          <div class="btn-group" style="justify-content:center;">
+            <button class="btn btn-outline" id="btn-prac-prev">⏮️ আগের বাক্য</button>
+            <button class="btn btn-secondary" id="btn-prac-repeat">🔁 বারবার শুনুন (Normal)</button>
+            <button class="btn btn-outline" id="btn-prac-slow">🐢 ধীরে শুনুন (0.65x)</button>
+            <button class="btn btn-outline" id="btn-prac-next">⏭️ পরের বাক্য</button>
+          </div>
+
+          <div class="btn-group" style="justify-content:center;margin-top:10px;">
+            <button class="btn btn-outline btn-sm" id="btn-prac-bookmark">🔖 বাক্য বুকমার্ক করুন</button>
+            <button class="btn btn-outline btn-sm" id="btn-prac-to-editor">📝 এডিটরে নিন</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. MY LIBRARY ==================== -->
+    <section id="sec-library" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📚 আমার লাইব্রেরি (My Library)</h2>
+          <button class="btn btn-secondary btn-sm" id="btn-lib-new-text">+ নতুন লেখা যোগ করুন</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <input type="text" id="lib-search" placeholder="🔍 শিরোনাম বা লেখা খুঁজুন..." />
+          <div style="display:flex;gap:8px;">
+            <select id="lib-filter-type">
+              <option value="all">সব ধরন (All)</option>
+              <option value="text">সংরক্ষিত লেখা (Texts)</option>
+              <option value="word">প্রিয় শব্দ (Words)</option>
+              <option value="sentence">বুকমার্ক বাক্য (Sentences)</option>
+              <option value="pdf">সংরক্ষিত PDF</option>
+              <option value="favorite">শুধু প্রিয় (Favorites)</option>
+            </select>
+            <select id="lib-sort">
+              <option value="newest">নতুন আগে</option>
+              <option value="oldest">পুরনো আগে</option>
+              <option value="az">নাম (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="library-list-container">
+          <p style="color:var(--text-muted);">লাইব্রেরি লোড হচ্ছে...</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. PERSONAL NOTES ==================== -->
+    <section id="sec-notes" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📝 ব্যক্তিগত নোটস (Personal Notes)</h2>
+        </div>
+
+        <div style="margin-bottom:12px;">
+          <label for="note-title">নোটের শিরোনাম:</label>
+          <input type="text" id="note-title" placeholder="যেমন: ইংরেজি ভোকাবুলারি নোট" />
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="note-body">নোটের বিবরণ:</label>
+          <textarea id="note-body" style="min-height:120px;" placeholder="আপনার প্রয়োজনীয় নোট এখানে লিখুন..."></textarea>
+        </div>
+        <div style="margin-bottom:12px;">
+          <label for="note-image">ছবি সংযুক্ত করুন (ঐচ্ছিক):</label>
+          <input type="file" id="note-image" accept="image/*" />
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" id="btn-save-note">💾 নোট সংরক্ষণ করুন</button>
+          <button class="btn btn-outline" id="btn-clear-note-form">নতুন ফর্ম</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">সংরক্ষিত নোটসমূহ</h3>
+          <input type="text" id="note-search" placeholder="🔍 নোট খুঁজুন..." style="max-width:240px;" />
+        </div>
+        <div id="notes-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 10. READING HISTORY ==================== -->
+    <section id="sec-history" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">🕒 পড়ার ইতিহাস (Reading History)</h2>
+          <button class="btn btn-danger btn-sm" id="btn-clear-all-history">🗑️ সব ইতিহাস মুছুন</button>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px;">
+          <input type="text" id="hist-search" placeholder="🔍 ডকুমেন্টের নাম খুঁজুন..." />
+          <select id="hist-filter-lang">
+            <option value="all">সব ভাষা</option>
+            <option value="bn">বাংলা</option>
+            <option value="en">English</option>
+            <option value="ar">العربية</option>
+          </select>
+        </div>
+
+        <div id="history-list-container"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 11. REPORTS & STATISTICS ==================== -->
+    <section id="sec-reports" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📊 পড়ার পরিসংখ্যান ও রিপোর্ট (Reports)</h2>
+          <div class="btn-group no-print">
+            <button class="btn btn-outline btn-sm" onclick="window.print()">🖨️ প্রিন্ট রিপোর্ট</button>
+            <button class="btn btn-secondary btn-sm" id="btn-export-report-json">⬇️ ডেটা এক্সপোর্ট</button>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:18px;">
+          <div class="stat-card">
+            <div class="stat-value" id="rep-total-sessions">0</div>
+            <div class="stat-label">মোট রিডিং সেশন</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="rep-total-time">0 মি.</div>
+            <div class="stat-label">মোট পড়ার সময়</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="rep-total-words">0</div>
+            <div class="stat-label">মোট পঠিত শব্দ</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="rep-bn-sessions">0</div>
+            <div class="stat-label">বাংলা সেশন</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="rep-en-sessions">0</div>
+            <div class="stat-label">English সেশন</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="rep-ar-sessions">0</div>
+            <div class="stat-label">আরবি (Arabic) সেশন</div>
+          </div>
+        </div>
+
+        <h3 style="font-size:1rem;margin-bottom:10px;">গত ৭ দিনের কার্যক্রম (Weekly Activity):</h3>
+        <div id="weekly-activity-bars"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 12. PROFILE ==================== -->
+    <section id="sec-profile" class="page-section">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">👤 ব্যক্তিগত প্রোফাইল (Profile)</h2>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:18px;">
+          <img id="profile-avatar-preview" src="icon.svg" alt="Profile Photo" style="width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid var(--secondary);" />
+          <div>
+            <label for="profile-photo-input" class="btn btn-outline btn-sm" style="cursor:pointer;">📷 প্রোফাইল ছবি পরিবর্তন</label>
+            <input type="file" id="profile-photo-input" accept="image/*" hidden />
+            <p style="font-size:0.8rem;color:var(--text-muted);margin-top:6px;">কোনো লগইন প্রয়োজন নেই। তথ্য আপনার ডিভাইসেই সংরক্ষিত থাকে।</p>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label for="prof-name">আপনার নাম (Name):</label>
+            <input type="text" id="prof-name" value="Salman Farshi" />
+          </div>
+          <div>
+            <label for="prof-role">পদবি / পরিচয় (Role):</label>
+            <input type="text" id="prof-role" value="Student" />
+          </div>
+        </div>
+        <div style="margin-top:12px;">
+          <label for="prof-bio">লক্ষ্য বা সংক্ষিপ্ত পরিচিতি:</label>
+          <input type="text" id="prof-bio" placeholder="যেমন: ইংরেজি ও আরবি ভাষা ও উচ্চারণ শিখছি" />
+        </div>
+
+        <button class="btn btn-primary" id="btn-save-profile" style="margin-top:16px;">💾 প্রোফাইল সেভ করুন</button>
+      </div>
+    </section>
+
+    <!-- ==================== 13. SETTINGS ==================== -->
+    <section id="sec-settings" class="page-section">
+      <div class="card">
+        <h2 class="card-title" style="margin-bottom:16px;">⚙️ অ্যাপ্লিকেশন সেটিংস (Settings)</h2>
+
+        <div class="grid-2">
+          <div>
+            <label for="set-theme">থিম মোড (Theme):</label>
+            <select id="set-theme">
+              <option value="light">Light Mode (Soft White)</option>
+              <option value="dark">Dark Mode (Deep Navy)</option>
+            </select>
+          </div>
+          <div>
+            <label for="set-font-size">ফন্টের আকার (Font Size):</label>
+            <select id="set-font-size">
+              <option value="15px">ছোট (Small)</option>
+              <option value="16px" selected>স্বাভাবিক (Medium)</option>
+              <option value="18px">বড় (Large)</option>
+              <option value="20px">অতিরিক্ত বড় (Extra Large)</option>
+            </select>
+          </div>
+          <div>
+            <label for="set-default-lang">ডিফল্ট পড়ার ভাষা:</label>
+            <select id="set-default-lang">
+              <option value="auto">Auto Detect</option>
+              <option value="bn-BD">বাংলা</option>
+              <option value="en-US">English</option>
+              <option value="ar-SA">العربية</option>
+            </select>
+          </div>
+          <div>
+            <label for="set-default-speed">ডিফল্ট পড়ার গতি:</label>
+            <select id="set-default-speed">
+              <option value="0.75">0.75x</option>
+              <option value="1" selected>1.0x</option>
+              <option value="1.25">1.25x</option>
+              <option value="1.5">1.5x</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;display:flex;gap:18px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="set-highlight-mode" checked style="width:auto;" /> রিডিং হাইলাইট চালু রাখুন
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+            <input type="checkbox" id="set-autosave" checked style="width:auto;" /> অটো সেভ (Auto Save) চালু রাখুন
+          </label>
+        </div>
+
+        <button class="btn btn-primary" id="btn-save-settings" style="margin-top:14px;">💾 সেটিংস সংরক্ষণ করুন</button>
+      </div>
+
+      <!-- Home Notice Manager -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">📢 হোম পেজ নোটিশ ম্যানেজার</h3>
+        <div style="margin-bottom:10px;">
+          <label for="notice-text-input">নোটিশের লেখা:</label>
+          <input type="text" id="notice-text-input" placeholder="হোম পেজে দেখানোর জন্য গুরুত্বপূর্ণ নোটিশ লিখুন..." />
+        </div>
+        <div class="btn-group">
+          <button class="btn btn-secondary btn-sm" id="btn-notice-save">💾 নোটিশ সেভ / আপডেট</button>
+          <button class="btn btn-outline btn-sm" id="btn-notice-toggle">👁️ চালু / বন্ধ (Enable/Disable)</button>
+          <button class="btn btn-danger btn-sm" id="btn-notice-delete">🗑️ নোটিশ মুছুন</button>
+        </div>
+      </div>
+
+      <!-- Custom Button Builder -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">🔘 কাস্টম বাটন বিল্ডার (Custom Button Builder)</h3>
+        <div class="grid-2">
+          <div>
+            <label for="cb-name">বাটনের নাম:</label>
+            <input type="text" id="cb-name" placeholder="যেমন: আমার ওয়েবসাইট" />
+          </div>
+          <div>
+            <label for="cb-icon">আইকন নির্বাচন:</label>
+            <select id="cb-icon">
+              <option value="🔗">🔗 লিংক (Link)</option>
+              <option value="🌐">🌐 ওয়েবসাইট (Web)</option>
+              <option value="📖">📖 বই (Book)</option>
+              <option value="🎓">🎓 শিক্ষা (Study)</option>
+              <option value="🕌">🕌 ইসলামিক (Islamic)</option>
+            </select>
+          </div>
+          <div>
+            <label for="cb-url">বাটন লিংক (HTTPS URL):</label>
+            <input type="url" id="cb-url" placeholder="https://example.com" />
+          </div>
+          <div>
+            <label for="cb-location">কোথায় দেখাবে:</label>
+            <select id="cb-location">
+              <option value="home">হোম ড্যাশবোর্ডে</option>
+              <option value="footer">ফুটারের উপরে</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="btn-add-custom-btn" style="margin-top:12px;">+ বাটন যোগ করুন</button>
+        <div id="custom-buttons-list" style="margin-top:14px;"></div>
+      </div>
+
+      <!-- Storage, Backup & Reset -->
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom:12px;">🗄️ স্টোরেজ ও ব্যাকআপ ম্যানেজমেন্ট</h3>
+        <p id="storage-usage-text" style="font-size:0.9rem;color:var(--text-muted);margin-bottom:12px;">স্টোরেজ তথ্য হিসাব করা হচ্ছে...</p>
+
+        <div class="btn-group">
+          <button class="btn btn-primary btn-sm" id="btn-export-backup">⬇️ সম্পূর্ণ ব্যাকআপ এক্সপোর্ট (JSON)</button>
+          <label for="import-backup-input" class="btn btn-outline btn-sm" style="cursor:pointer;margin:0;">⬆️ ব্যাকআপ ইমপোর্ট (JSON)</label>
+          <input type="file" id="import-backup-input" accept="application/json" hidden />
+          <button class="btn btn-outline btn-sm" id="btn-clear-cache">🧹 অ্যাপ ক্যাশ পরিষ্কার</button>
+          <button class="btn btn-danger btn-sm" id="btn-reset-app">⚠️ সম্পূর্ণ অ্যাপ রিসেট</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Footer Links Container -->
+    <div id="custom-buttons-footer" class="btn-group" style="justify-content:center;margin-top:16px;"></div>
+
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Mobile Navigation">
+    <button class="b-nav-btn active" data-target="home">
+      <span>🏠</span><span>হোম</span>
+    </button>
+    <button class="b-nav-btn" data-target="reader">
+      <span>📖</span><span>রিডার</span>
+    </button>
+    <button class="b-nav-btn" data-target="ocr">
+      <span>🖼️</span><span>OCR</span>
+    </button>
+    <button class="b-nav-btn" data-target="pronunciation">
+      <span>🗣️</span><span>উচ্চারণ</span>
+    </button>
+    <button class="b-nav-btn" data-target="library">
+      <span>📚</span><span>লাইব্রেরি</span>
+    </button>
+    <button class="b-nav-btn" data-target="settings">
+      <span>⚙️</span><span>সেটিংস</span>
+    </button>
+  </nav>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p><strong>ReadMate — Read • Listen • Learn</strong></p>
+    <p>Developed for Learning. | Privacy Friendly | Free Learning Tool</p>
+    <p style="margin-top:6px;">
+      Developer: <strong>Salman Farshi</strong> • 
+      Website: <a href="https://salmanfarshi1630.github.io/" target="_blank" rel="noopener noreferrer">https://salmanfarshi1630.github.io/</a>
+    </p>
+  </footer>
+
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       1. UTILITIES, TOAST & STATE MANAGEMENT
+       ===================================================================== */
+    const STORAGE_KEYS = {
+      SETTINGS: 'readmate_settings_v1',
+      PROFILE: 'readmate_profile_v1',
+      NOTICE: 'readmate_notice_v1',
+      HISTORY: 'readmate_history_v1',
+      CUSTOM_BTNS: 'readmate_custom_btns_v1',
+      DRAFT: 'readmate_draft_v1'
+    };
+
+    const defaultSettings = {
+      theme: 'light',
+      fontSize: '16px',
+      defaultLang: 'auto',
+      defaultSpeed: '1',
+      highlightMode: true,
+      autoSave: true
+    };
+
+    const defaultProfile = {
+      name: 'Salman Farshi',
+      role: 'Student',
+      bio: 'ReadMate — পড়ুন, শুনুন, শিখুন।',
+      avatar: 'icon.svg'
+    };
+
+    let appSettings = JSON.parse(localStorage.getItem(STORAGE_KEYS.SETTINGS)) || { ...defaultSettings };
+    let appProfile = JSON.parse(localStorage.getItem(STORAGE_KEYS.PROFILE)) || { ...defaultProfile };
+    let appNotice = JSON.parse(localStorage.getItem(STORAGE_KEYS.NOTICE)) || {
+      text: 'স্বাগতম ReadMate-এ! যেকোনো ইংরেজি, বাংলা বা আরবি লেখা পড়ুন, ছবি স্ক্যান করুন এবং সঠিক উচ্চারণ শিখুন।',
+      enabled: true
+    };
+    let readingHistory = JSON.parse(localStorage.getItem(STORAGE_KEYS.HISTORY)) || [];
+    let customButtons = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOM_BTNS)) || [];
+
+    function showToast(message) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHTML(str) {
+      if (!str) return '';
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function detectLanguage(text) {
+      if (!text || !text.trim()) return 'en-US';
+      const bnMatch = (text.match(/[\u0980-\u09FF]/g) || []).length;
+      const arMatch = (text.match(/[\u0600-\u06FF]/g) || []).length;
+      const enMatch = (text.match(/[a-zA-Z]/g) || []).length;
+      if (arMatch > bnMatch && arMatch > enMatch) return 'ar-SA';
+      if (bnMatch >= arMatch && bnMatch > enMatch) return 'bn-BD';
+      return 'en-US';
+    }
+
+    function getLangShortCode(langCode) {
+      if (langCode.startsWith('bn')) return 'bn';
+      if (langCode.startsWith('ar')) return 'ar';
+      return 'en';
+    }
+
+    function getLangLabel(langCode) {
+      if (langCode.startsWith('bn')) return 'বাংলা';
+      if (langCode.startsWith('ar')) return 'العربية';
+      return 'English';
+    }
+
+    /* =====================================================================
+       2. INDEXEDDB WRAPPER (For Library Items, Notes & PDF Blobs)
+       ===================================================================== */
+    const DB_NAME = 'ReadMateDB';
+    const DB_VERSION = 1;
+    let dbInstance = null;
+
+    function openDB() {
+      return new Promise((resolve, reject) => {
+        if (dbInstance) return resolve(dbInstance);
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('library')) {
+            db.createObjectStore('library', { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains('notes')) {
+            db.createObjectStore('notes', { keyPath: 'id' });
+          }
+        };
+        request.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        request.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function dbPut(storeName, item) {
+      try {
+        const db = await openDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(storeName, 'readwrite');
+          tx.objectStore(storeName).put(item);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      } catch (err) {
+        if (err && err.name === 'QuotaExceededError') {
+          showToast('সতর্কতা: ডিভাইসের স্টোরেজ পূর্ণ হয়ে গেছে!');
+        }
+        throw err;
+      }
+    }
+
+    async function dbGetAll(storeName) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function dbDelete(storeName, id) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(id);
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    /* =====================================================================
+       3. NAVIGATION & NETWORK STATUS
+       ===================================================================== */
+    function navigateTo(sectionId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('sec-' + sectionId);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.nav-btn, .b-nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === sectionId);
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (sectionId === 'library') renderLibrary();
+      if (sectionId === 'notes') renderNotes();
+      if (sectionId === 'history') renderHistory();
+      if (sectionId === 'reports') renderReports();
+      if (sectionId === 'home') updateDashboardStats();
+      if (sectionId === 'settings') updateStorageEstimate();
+    }
+
+    document.querySelectorAll('.nav-btn, .b-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.target));
+    });
+
+    function updateNetworkIndicator() {
+      const dot = document.getElementById('status-dot');
+      const text = document.getElementById('status-text');
+      if (navigator.onLine) {
+        dot.classList.remove('offline');
+        text.textContent = 'অনলাইন';
+      } else {
+        dot.classList.add('offline');
+        text.textContent = 'অফলাইন মোড';
+      }
+    }
+    window.addEventListener('online', () => { updateNetworkIndicator(); showToast('ইন্টারনেট সংযোগ ফিরে এসেছে।'); });
+    window.addEventListener('offline', () => { updateNetworkIndicator(); showToast('আপনি অফলাইনে আছেন। সেভ করা লেখা ও নোট চলবে।'); });
+
+    /* =====================================================================
+       4. SMART TEXT READER & WEB SPEECH API
+       ===================================================================== */
+    const readerTextarea = document.getElementById('reader-textarea');
+    const highlightContainer = document.getElementById('highlight-container');
+    const ttsLangSelect = document.getElementById('tts-lang');
+    const ttsVoiceSelect = document.getElementById('tts-voice');
+    const ttsSpeedSelect = document.getElementById('tts-speed');
+    const ttsPitchInput = document.getElementById('tts-pitch');
+    const ttsErrorBox = document.getElementById('tts-error-box');
+
+    let availableVoices = [];
+    let sentencesList = [];
+    let currentSentenceIdx = 0;
+    let isReading = false;
+    let isPaused = false;
+    let sessionStartTime = null;
+
+    function loadBrowserVoices() {
+      if (!('speechSynthesis' in window)) {
+        ttsErrorBox.style.display = 'block';
+        ttsErrorBox.textContent = 'দুঃখিত, আপনার ব্রাউজার Text-to-Speech (Web Speech API) সমর্থন করে না। অনুগ্রহ করে Chrome বা Edge ব্যবহার করুন।';
+        return;
+      }
+      availableVoices = window.speechSynthesis.getVoices();
+      ttsVoiceSelect.innerHTML = '';
+
+      if (availableVoices.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'কোনো ডিফল্ট ভয়েস পাওয়া যায়নি (সিস্টেম ডিফল্ট ব্যবহৃত হবে)';
+        ttsVoiceSelect.appendChild(opt);
+        return;
+      }
+
+      const defaultOpt = document.createElement('option');
+      defaultOpt.value = '';
+      defaultOpt.textContent = 'স্বয়ংক্রিয় সেরা ভয়েস (Auto Select)';
+      ttsVoiceSelect.appendChild(defaultOpt);
+
+      availableVoices.forEach((voice, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = `${voice.name} (${voice.lang})`;
+        ttsVoiceSelect.appendChild(opt);
+      });
+    }
+
+    if ('speechSynthesis' in window) {
+      loadBrowserVoices();
+      window.speechSynthesis.onvoiceschanged = loadBrowserVoices;
+    }
+
+    function splitIntoSentences(text) {
+      if (!text.trim()) return [];
+      const raw = text.match(/[^.!?।\n؟]+[.!?।\n؟]*/g) || [text];
+      return raw.map(s => s.trim()).filter(Boolean);
+    }
+
+    function updateReaderAnalysis() {
+      const text = readerTextarea.value;
+      if (appSettings.autoSave) {
+        localStorage.setItem(STORAGE_KEYS.DRAFT, text);
+      }
+
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      const chars = text.length;
+      sentencesList = splitIntoSentences(text);
+      const paragraphs = text.trim() ? text.trim().split(/\n\s*\n/).length : 0;
+
+      document.getElementById('stat-words').textContent = words;
+      document.getElementById('stat-chars').textContent = chars;
+      document.getElementById('stat-sentences').textContent = sentencesList.length;
+      document.getElementById('stat-paragraphs').textContent = paragraphs;
+
+      const detected = detectLanguage(text);
+      document.getElementById('detected-lang-badge').textContent = 'শনাক্তকৃত ভাষা: ' + getLangLabel(detected);
+      readerTextarea.dir = detected === 'ar-SA' ? 'rtl' : 'ltr';
+
+      renderHighlightSentences();
+    }
+
+    function renderHighlightSentences() {
+      if (sentencesList.length === 0) {
+        highlightContainer.innerHTML = '<span style="color:var(--text-muted);">উপরে লেখা লিখলে প্রতিটি বাক্য এখানে হাইলাইট আকারে দেখা যাবে।</span>';
+        return;
+      }
+      highlightContainer.innerHTML = sentencesList.map((sent, idx) => {
+        const isAr = detectLanguage(sent) === 'ar-SA';
+        const activeClass = (isReading && idx === currentSentenceIdx) ? 'active-sentence' : '';
+        return `<span class="sentence-span ${activeClass} ${isAr ? 'arabic-text' : ''}" data-idx="${idx}">${escapeHTML(sent)}</span> `;
+      }).join('');
+
+      highlightContainer.querySelectorAll('.sentence-span').forEach(span => {
+        span.addEventListener('click', () => {
+          currentSentenceIdx = parseInt(span.dataset.idx, 10);
+          startReadingFromIndex(currentSentenceIdx);
+        });
+      });
+    }
+
+    readerTextarea.addEventListener('input', updateReaderAnalysis);
+
+    function stopSpeechImmediately() {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (isReading && sessionStartTime) {
+        recordReadingSession();
+      }
+      isReading = false;
+      isPaused = false;
+      sessionStartTime = null;
+      renderHighlightSentences();
+    }
+
+    function recordReadingSession() {
+      const text = readerTextarea.value.trim();
+      if (!text || !sessionStartTime) return;
+      const elapsedSec = Math.max(5, Math.round((Date.now() - sessionStartTime) / 1000));
+      const wordCount = text.split(/\s+/).length;
+      const langCode = ttsLangSelect.value === 'auto' ? detectLanguage(text) : ttsLangSelect.value;
+
+      const entry = {
+        id: 'hist_' + Date.now(),
+        docName: text.slice(0, 38) + (text.length > 38 ? '...' : ''),
+        fullText: text.slice(0, 2000),
+        lang: getLangShortCode(langCode),
+        date: new Date().toISOString(),
+        durationSec: elapsedSec,
+        wordCount: wordCount,
+        type: 'Smart Reader'
+      };
+      readingHistory.unshift(entry);
+      if (readingHistory.length > 100) readingHistory.pop();
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(readingHistory));
+      updateDashboardStats();
+    }
+
+    function speakSingleText(text, customRate = null, customLang = null, onEndCallback = null) {
+      if (!('speechSynthesis' in window)) {
+        showToast('আপনার ব্রাউজার ভয়েস সমর্থন করে না।');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      const targetLang = customLang || (ttsLangSelect.value === 'auto' ? detectLanguage(text) : ttsLangSelect.value);
+      utterance.lang = targetLang;
+      utterance.rate = customRate || parseFloat(ttsSpeedSelect.value) || 1.0;
+      utterance.pitch = parseFloat(ttsPitchInput.value) || 1.0;
+
+      const selectedVoiceIdx = ttsVoiceSelect.value;
+      if (selectedVoiceIdx !== '' && availableVoices[selectedVoiceIdx]) {
+        utterance.voice = availableVoices[selectedVoiceIdx];
+      } else {
+        const matchedVoice = availableVoices.find(v => v.lang.toLowerCase().startsWith(targetLang.slice(0, 2).toLowerCase()));
+        if (matchedVoice) utterance.voice = matchedVoice;
+      }
+
+      utterance.onerror = (e) => {
+        if (e.error !== 'interrupted' && e.error !== 'canceled') {
+          ttsErrorBox.style.display = 'block';
+          ttsErrorBox.textContent = `ভয়েস ত্রুটি (${e.error}): এই ভাষার ভয়েস আপনার ডিভাইসে ইনস্টল নাও থাকতে পারে।`;
+        }
+      };
+
+      if (onEndCallback) utterance.onend = onEndCallback;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function startReadingFromIndex(idx) {
+      const text = readerTextarea.value.trim();
+      if (!text) {
+        showToast('অনুগ্রহ করে প্রথমে কিছু লেখা লিখুন।');
+        return;
+      }
+      ttsErrorBox.style.display = 'none';
+      sentencesList = splitIntoSentences(text);
+      if (idx >= sentencesList.length) idx = 0;
+      currentSentenceIdx = idx;
+      isReading = true;
+      isPaused = false;
+      if (!sessionStartTime) sessionStartTime = Date.now();
+
+      function playNextSentence() {
+        if (!isReading || isPaused) return;
+        if (currentSentenceIdx >= sentencesList.length) {
+          stopSpeechImmediately();
+          showToast('সম্পূর্ণ লেখা পড়া শেষ হয়েছে।');
+          return;
+        }
+        if (appSettings.highlightMode) {
+          renderHighlightSentences();
+          const activeEl = highlightContainer.querySelector('.active-sentence');
+          if (activeEl) activeEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        const sentence = sentencesList[currentSentenceIdx];
+        speakSingleText(sentence, null, null, () => {
+          if (isReading && !isPaused) {
+            currentSentenceIdx++;
+            playNextSentence();
+          }
+        });
+      }
+
+      playNextSentence();
+    }
+
+    document.getElementById('btn-tts-play').addEventListener('click', () => startReadingFromIndex(currentSentenceIdx));
+    document.getElementById('btn-tts-pause').addEventListener('click', () => {
+      if ('speechSynthesis' in window && window.speechSynthesis.speaking) {
+        window.speechSynthesis.pause();
+        isPaused = true;
+        showToast('পড়া সাময়িক বিরতি দেওয়া হয়েছে।');
+      }
+    });
+    document.getElementById('btn-tts-resume').addEventListener('click', () => {
+      if ('speechSynthesis' in window && isPaused) {
+        window.speechSynthesis.resume();
+        isPaused = false;
+      }
+    });
+    document.getElementById('btn-tts-stop').addEventListener('click', () => {
+      stopSpeechImmediately();
+      currentSentenceIdx = 0;
+      showToast('পড়া বন্ধ করা হয়েছে।');
+    });
+    document.getElementById('btn-tts-replay').addEventListener('click', () => {
+      stopSpeechImmediately();
+      startReadingFromIndex(0);
+    });
+    document.getElementById('btn-tts-prev').addEventListener('click', () => {
+      if (currentSentenceIdx > 0) currentSentenceIdx--;
+      startReadingFromIndex(currentSentenceIdx);
+    });
+    document.getElementById('btn-tts-next').addEventListener('click', () => {
+      if (currentSentenceIdx < sentencesList.length - 1) currentSentenceIdx++;
+      startReadingFromIndex(currentSentenceIdx);
+    });
+
+    ttsSpeedSelect.addEventListener('change', () => {
+      document.getElementById('speed-val').textContent = ttsSpeedSelect.value + 'x';
+    });
+    ttsPitchInput.addEventListener('input', () => {
+      document.getElementById('pitch-val').textContent = ttsPitchInput.value;
+    });
+
+    // Reader Text Helper Buttons
+    document.getElementById('btn-paste-text').addEventListener('click', async () => {
+      try {
+        const clip = await navigator.clipboard.readText();
+        readerTextarea.value = clip;
+        updateReaderAnalysis();
+        showToast('ক্লিপবোর্ড থেকে লেখা পেস্ট করা হয়েছে।');
+      } catch {
+        showToast('ব্রাউজার থেকে সরাসরি পেস্ট অনুমোদিত নয়, অনুগ্রহ করে বক্সে চেপে ধরে Paste করুন।');
+      }
+    });
+
+    document.getElementById('btn-select-all').addEventListener('click', () => {
+      readerTextarea.focus();
+      readerTextarea.select();
+    });
+
+    document.getElementById('btn-copy-text').addEventListener('click', () => {
+      if (!readerTextarea.value) return;
+      navigator.clipboard.writeText(readerTextarea.value);
+      showToast('লেখা কপি করা হয়েছে!');
+    });
+
+    document.getElementById('btn-clear-text').addEventListener('click', () => {
+      stopSpeechImmediately();
+      readerTextarea.value = '';
+      currentSentenceIdx = 0;
+      updateReaderAnalysis();
+    });
+
+    document.getElementById('btn-save-reader-lib').addEventListener('click', async () => {
+      const text = readerTextarea.value.trim();
+      if (!text) return showToast('সংরক্ষণ করার জন্য কিছু লিখুন।');
+      const title = prompt('লেখাটির একটি শিরোনাম দিন:', text.slice(0, 30));
+      if (!title) return;
+      await dbPut('library', {
+        id: 'lib_' + Date.now(),
+        type: 'text',
+        title: title.trim(),
+        content: text,
+        lang: getLangShortCode(detectLanguage(text)),
+        favorite: false,
+        createdAt: Date.now()
+      });
+      showToast('লেখাটি লাইব্রেরিতে সংরক্ষিত হয়েছে!');
+    });
+
+    document.getElementById('btn-send-practice').addEventListener('click', () => {
+      const text = readerTextarea.value.trim();
+      if (!text) return showToast('প্রথমে কিছু লেখা লিখুন।');
+      document.getElementById('prac-source-text').value = text;
+      navigateTo('practice');
+      loadPracticeSentences();
+    });
+
+    document.getElementById('btn-share-text').addEventListener('click', async () => {
+      const text = readerTextarea.value.trim();
+      if (!text) return showToast('শেয়ার করার মতো কোনো লেখা নেই।');
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'ReadMate Text', text });
+        } catch {}
+      } else {
+        navigator.clipboard.writeText(text);
+        showToast('লেখা ক্লিপবোর্ডে কপি করা হয়েছে (শেয়ারের জন্য প্রস্তুত)।');
+      }
+    });
+
+    document.getElementById('btn-export-txt').addEventListener('click', () => {
+      const text = readerTextarea.value.trim();
+      if (!text) return showToast('ডাউনলোড করার মতো কোনো লেখা নেই।');
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ReadMate_${Date.now()}.txt`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* =====================================================================
+       5. IMAGE TO TEXT (OCR WITH TESSERACT.JS)
+       ===================================================================== */
+    const ocrDropzone = document.getElementById('ocr-dropzone');
+    const ocrFileInput = document.getElementById('ocr-file-input');
+    const ocrCanvas = document.getElementById('ocr-canvas');
+    const ocrCtx = ocrCanvas.getContext('2d');
+    let ocrOriginalImage = null;
+    let ocrRotation = 0;
+    let ocrCropFactor = 1;
+
+    ocrDropzone.addEventListener('click', () => ocrFileInput.click());
+    ocrDropzone.addEventListener('dragover', (e) => { e.preventDefault(); ocrDropzone.classList.add('dragover'); });
+    ocrDropzone.addEventListener('dragleave', () => ocrDropzone.classList.remove('dragover'));
+    ocrDropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      ocrDropzone.classList.remove('dragover');
+      if (e.dataTransfer.files[0]) handleOCRImageFile(e.dataTransfer.files[0]);
+    });
+    ocrFileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleOCRImageFile(e.target.files[0]);
+    });
+
+    function handleOCRImageFile(file) {
+      if (!file.type.startsWith('image/')) {
+        return showToast('ত্রুটি: অনুগ্রহ করে একটি সঠিক ছবি (JPG, PNG, WEBP) নির্বাচন করুন।');
+      }
+      if (file.size > 15 * 1024 * 1024) {
+        return showToast('ফাইলটি অনেক বড় (১৫ MB-এর বেশি)। ছোট ছবি ব্যবহার করুন।');
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          ocrOriginalImage = img;
+          ocrRotation = 0;
+          ocrCropFactor = 1;
+          renderOCRCanvas();
+          document.getElementById('ocr-editor-area').style.display = 'block';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderOCRCanvas() {
+      if (!ocrOriginalImage) return;
+      const maxDim = 1400;
+      let w = ocrOriginalImage.width * ocrCropFactor;
+      let h = ocrOriginalImage.height * ocrCropFactor;
+      const sx = (ocrOriginalImage.width - w) / 2;
+      const sy = (ocrOriginalImage.height - h) / 2;
+
+      const scale = Math.min(1, maxDim / Math.max(w, h));
+      const dw = Math.round(w * scale);
+      const dh = Math.round(h * scale);
+
+      if (ocrRotation % 180 !== 0) {
+        ocrCanvas.width = dh;
+        ocrCanvas.height = dw;
+      } else {
+        ocrCanvas.width = dw;
+        ocrCanvas.height = dh;
+      }
+
+      ocrCtx.save();
+      ocrCtx.clearRect(0, 0, ocrCanvas.width, ocrCanvas.height);
+      ocrCtx.translate(ocrCanvas.width / 2, ocrCanvas.height / 2);
+      ocrCtx.rotate((ocrRotation * Math.PI) / 180);
+
+      if (document.getElementById('ocr-mode').value === 'handwriting') {
+        ocrCtx.filter = 'grayscale(100%) contrast(165%) brightness(105%)';
+      } else {
+        ocrCtx.filter = 'none';
+      }
+
+      ocrCtx.drawImage(ocrOriginalImage, sx, sy, w, h, -dw / 2, -dh / 2, dw, dh);
+      ocrCtx.restore();
+    }
+
+    document.getElementById('ocr-mode').addEventListener('change', renderOCRCanvas);
+    document.getElementById('btn-img-rotate-left').addEventListener('click', () => { ocrRotation = (ocrRotation - 90) % 360; renderOCRCanvas(); });
+    document.getElementById('btn-img-rotate-right').addEventListener('click', () => { ocrRotation = (ocrRotation + 90) % 360; renderOCRCanvas(); });
+    document.getElementById('btn-img-crop-center').addEventListener('click', () => {
+      ocrCropFactor = ocrCropFactor > 0.7 ? 0.75 : 1;
+      renderOCRCanvas();
+      showToast(ocrCropFactor < 1 ? 'মাঝের অংশ ক্রপ করা হয়েছে।' : 'আসল মাপে ফিরিয়ে আনা হয়েছে।');
+    });
+    document.getElementById('btn-img-reset').addEventListener('click', () => { ocrRotation = 0; ocrCropFactor = 1; renderOCRCanvas(); });
+    document.getElementById('btn-img-replace').addEventListener('click', () => ocrFileInput.click());
+    document.getElementById('btn-img-remove').addEventListener('click', () => {
+      ocrOriginalImage = null;
+      document.getElementById('ocr-editor-area').style.display = 'none';
+      ocrFileInput.value = '';
+    });
+
+    async function runTesseractOnCanvas(canvasElement, lang, onProgress) {
+      if (typeof Tesseract === 'undefined') {
+        throw new Error('OCR লাইব্রেরি (Tesseract.js) লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করে পেজ রিফ্রেশ করুন।');
+      }
+      const worker = await Tesseract.createWorker(lang, 1, {
+        logger: m => {
+          if (m.status === 'recognizing text' && onProgress) {
+            onProgress(Math.round(m.progress * 100), 'লেখা শনাক্ত করা হচ্ছে...');
+          } else if (onProgress) {
+            onProgress(15, 'ভাষার ডেটা প্রস্তুত হচ্ছে...');
+          }
+        }
+      });
+      const ret = await worker.recognize(canvasElement);
+      await worker.terminate();
+      return ret.data;
+    }
+
+    document.getElementById('btn-run-ocr').addEventListener('click', async () => {
+      if (!ocrOriginalImage) return showToast('প্রথমে একটি ছবি নির্বাচন করুন।');
+      const lang = document.getElementById('ocr-lang').value;
+      const progBox = document.getElementById('ocr-progress-box');
+      const progBar = document.getElementById('ocr-progress-bar');
+      const progPct = document.getElementById('ocr-percent');
+      const progMsg = document.getElementById('ocr-status-msg');
+      const outText = document.getElementById('ocr-output-text');
+
+      progBox.style.display = 'block';
+      progBar.style.width = '5%';
+
+      try {
+        const data = await runTesseractOnCanvas(ocrCanvas, lang, (pct, msg) => {
+          progBar.style.width = pct + '%';
+          progPct.textContent = pct + '%';
+          progMsg.textContent = msg;
+        });
+
+        outText.value = data.text.trim();
+        outText.dir = lang.includes('ara') ? 'rtl' : 'ltr';
+        document.getElementById('ocr-confidence-badge').textContent = `Confidence: ${Math.round(data.confidence)}%`;
+        progMsg.textContent = 'সম্পন্ন হয়েছে!';
+        showToast('ছবি থেকে লেখা শনাক্ত সম্পন্ন হয়েছে!');
+      } catch (err) {
+        progMsg.textContent = 'ত্রুটি ঘটেছে!';
+        showToast('OCR ত্রুটি: ' + (err.message || 'ভাষার ডেটা ডাউনলোড ব্যর্থ হয়েছে। ইন্টারনেট সংযোগ দিন।'));
+      }
+    });
+
+    document.getElementById('btn-ocr-read').addEventListener('click', () => {
+      const txt = document.getElementById('ocr-output-text').value.trim();
+      if (!txt) return showToast('পড়ার মতো কোনো লেখা নেই।');
+      speakSingleText(txt);
+    });
+
+    document.getElementById('btn-ocr-to-reader').addEventListener('click', () => {
+      const txt = document.getElementById('ocr-output-text').value.trim();
+      if (!txt) return showToast('নেওয়ার মতো কোনো লেখা নেই।');
+      readerTextarea.value = txt;
+      updateReaderAnalysis();
+      navigateTo('reader');
+    });
+
+    document.getElementById('btn-ocr-copy').addEventListener('click', () => {
+      const txt = document.getElementById('ocr-output-text').value;
+      if (!txt) return;
+      navigator.clipboard.writeText(txt);
+      showToast('শনাক্তকৃত লেখা কপি করা হয়েছে!');
+    });
+
+    document.getElementById('btn-ocr-save').addEventListener('click', async () => {
+      const txt = document.getElementById('ocr-output-text').value.trim();
+      if (!txt) return showToast('সংরক্ষণ করার মতো কোনো লেখা নেই।');
+      await dbPut('library', {
+        id: 'lib_' + Date.now(),
+        type: 'text',
+        title: 'OCR স্ক্যান - ' + new Date().toLocaleDateString('bn-BD'),
+        content: txt,
+        lang: getLangShortCode(detectLanguage(txt)),
+        favorite: false,
+        createdAt: Date.now()
+      });
+      showToast('OCR লেখা লাইব্রেরিতে সংরক্ষিত হয়েছে!');
+    });
+
+    /* =====================================================================
+       6. LIVE CAMERA SCANNER
+       ===================================================================== */
+    const camVideo = document.getElementById('cam-video');
+    const camCanvas = document.getElementById('cam-canvas');
+    const camErrorBox = document.getElementById('camera-error-box');
+    let camStream = null;
+    let useRearCamera = true;
+
+    function stopCameraStream() {
+      if (camStream) {
+        camStream.getTracks().forEach(track => track.stop());
+        camStream = null;
+      }
+      camVideo.srcObject = null;
+      document.getElementById('cam-video-wrap').style.display = 'none';
+      document.getElementById('cam-capture-controls').style.display = 'none';
+      document.getElementById('btn-cam-stop').disabled = true;
+      document.getElementById('btn-cam-switch').disabled = true;
+    }
+
+    async function startCameraStream() {
+      stopCameraStream();
+      camErrorBox.style.display = 'none';
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        camErrorBox.style.display = 'block';
+        camErrorBox.textContent = 'আপনার ব্রাউজারে ক্যামেরা API সমর্থিত নয় অথবা পেজটি নিরাপদ HTTPS সংযোগে চালু নেই।';
+        return;
+      }
+
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: useRearCamera ? { ideal: 'environment' } : 'user' },
+          audio: false
+        });
+        camVideo.srcObject = camStream;
+        document.getElementById('cam-video-wrap').style.display = 'flex';
+        document.getElementById('cam-capture-controls').style.display = 'block';
+        document.getElementById('cam-captured-area').style.display = 'none';
+        document.getElementById('btn-cam-stop').disabled = false;
+        document.getElementById('btn-cam-switch').disabled = false;
+      } catch (err) {
+        camErrorBox.style.display = 'block';
+        camErrorBox.textContent = 'ক্যামেরা চালু করা যায়নি (Permission Denied বা ক্যামেরা পাওয়া যায়নি)। অনুগ্রহ করে ব্রাউজার সেটিংস থেকে ক্যামেরার অনুমতি দিন অথবা ছবি আপলোড ব্যবহার করুন।';
+      }
+    }
+
+    document.getElementById('btn-cam-start').addEventListener('click', startCameraStream);
+    document.getElementById('btn-cam-stop').addEventListener('click', () => {
+      stopCameraStream();
+      showToast('ক্যামেরা বন্ধ করা হয়েছে।');
+    });
+    document.getElementById('btn-cam-switch').addEventListener('click', () => {
+      useRearCamera = !useRearCamera;
+      startCameraStream();
+    });
+
+    document.getElementById('btn-cam-capture').addEventListener('click', () => {
+      if (!camStream) return;
+      camCanvas.width = camVideo.videoWidth;
+      camCanvas.height = camVideo.videoHeight;
+      camCanvas.getContext('2d').drawImage(camVideo, 0, 0);
+      stopCameraStream();
+      document.getElementById('cam-captured-area').style.display = 'block';
+    });
+
+    document.getElementById('btn-cam-retake').addEventListener('click', startCameraStream);
+
+    document.getElementById('btn-cam-extract').addEventListener('click', () => {
+      const img = new Image();
+      img.onload = () => {
+        ocrOriginalImage = img;
+        ocrRotation = 0;
+        ocrCropFactor = 1;
+        renderOCRCanvas();
+        document.getElementById('ocr-editor-area').style.display = 'block';
+        navigateTo('ocr');
+        showToast('ছবিটি OCR এডিটরে নেওয়া হয়েছে। এখন ভাষা নির্বাচন করে "লেখা শনাক্ত করুন" চাপুন।');
+      };
+      img.src = camCanvas.toDataURL('image/jpeg', 0.92);
+    });
+
+    /* =====================================================================
+       7. PDF READER (PDF.JS + HYBRID OCR)
+       ===================================================================== */
+    let currentPdfDoc = null;
+    let currentPdfPage = 1;
+    let currentPdfScale = 1.25;
+    let currentPdfFile = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.pdfjsLib) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      }
+    });
+
+    document.getElementById('pdf-file-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.type !== 'application/pdf') {
+        return showToast('ত্রুটি: অনুগ্রহ করে একটি সঠিক PDF ফাইল নির্বাচন করুন।');
+      }
+      currentPdfFile = file;
+      const arrayBuffer = await file.arrayBuffer();
+      loadPDFArrayBuffer(arrayBuffer);
+    });
+
+    async function loadPDFArrayBuffer(arrayBuffer) {
+      try {
+        if (!window.pdfjsLib) throw new Error('PDF লাইব্রেরি লোড হয়নি।');
+        currentPdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        currentPdfPage = 1;
+        document.getElementById('pdf-workspace').style.display = 'block';
+        document.getElementById('pdf-page-num').max = currentPdfDoc.numPages;
+        renderPDFPage(currentPdfPage);
+      } catch (err) {
+        showToast('PDF লোড করতে সমস্যা হয়েছে: ' + err.message);
+      }
+    }
+
+    async function renderPDFPage(pageNum) {
+      if (!currentPdfDoc) return;
+      pageNum = Math.max(1, Math.min(pageNum, currentPdfDoc.numPages));
+      currentPdfPage = pageNum;
+      document.getElementById('pdf-page-num').value = pageNum;
+      document.getElementById('pdf-page-info').textContent = `পৃষ্ঠা: ${pageNum} / ${currentPdfDoc.numPages}`;
+
+      const page = await currentPdfDoc.getPage(pageNum);
+      const viewport = page.getViewport({ scale: currentPdfScale });
+      const canvas = document.getElementById('pdf-render-canvas');
+      canvas.height = viewport.height;
+      canvas.width = viewport.width;
+
+      await page.render({
+        canvasContext: canvas.getContext('2d'),
+        viewport: viewport
+      }).promise;
+    }
+
+    document.getElementById('btn-pdf-prev').addEventListener('click', () => renderPDFPage(currentPdfPage - 1));
+    document.getElementById('btn-pdf-next').addEventListener('click', () => renderPDFPage(currentPdfPage + 1));
+    document.getElementById('btn-pdf-go').addEventListener('click', () => {
+      const num = parseInt(document.getElementById('pdf-page-num').value, 10) || 1;
+      renderPDFPage(num);
+    });
+    document.getElementById('btn-pdf-zoom-in').addEventListener('click', () => {
+      currentPdfScale = Math.min(2.5, currentPdfScale + 0.25);
+      renderPDFPage(currentPdfPage);
+    });
+    document.getElementById('btn-pdf-zoom-out').addEventListener('click', () => {
+      currentPdfScale = Math.max(0.6, currentPdfScale - 0.25);
+      renderPDFPage(currentPdfPage);
+    });
+
+    document.getElementById('btn-pdf-extract-text').addEventListener('click', async () => {
+      if (!currentPdfDoc) return;
+      const page = await currentPdfDoc.getPage(currentPdfPage);
+      const textContent = await page.getTextContent();
+      const extracted = textContent.items.map(item => item.str).join(' ').trim();
+      const outBox = document.getElementById('pdf-extracted-text');
+
+      if (!extracted) {
+        outBox.value = '';
+        showToast('এই পৃষ্ঠায় সরাসরি সিলেক্টযোগ্য লেখা পাওয়া যায়নি। এটি স্ক্যান করা PDF হতে পারে — পাশের "স্ক্যান করা পৃষ্ঠা OCR করুন" বাটন চাপুন।');
+      } else {
+        outBox.value = extracted;
+        outBox.dir = detectLanguage(extracted) === 'ar-SA' ? 'rtl' : 'ltr';
+        showToast('পৃষ্ঠার লেখা সফলভাবে বের করা হয়েছে!');
+      }
+    });
+
+    document.getElementById('btn-pdf-ocr-page').addEventListener('click', async () => {
+      if (!currentPdfDoc) return;
+      const canvas = document.getElementById('pdf-render-canvas');
+      const lang = document.getElementById('pdf-ocr-lang').value;
+      const statusEl = document.getElementById('pdf-ocr-status');
+      statusEl.textContent = 'স্ক্যান করা PDF পৃষ্ঠায় OCR চলছে...';
+
+      try {
+        const data = await runTesseractOnCanvas(canvas, lang, (pct) => {
+          statusEl.textContent = `OCR অগ্রগতি: ${pct}%`;
+        });
+        const outBox = document.getElementById('pdf-extracted-text');
+        outBox.value = data.text.trim();
+        outBox.dir = lang === 'ara' ? 'rtl' : 'ltr';
+        statusEl.textContent = 'OCR সম্পন্ন হয়েছে!';
+      } catch (err) {
+        statusEl.textContent = 'OCR ব্যর্থ হয়েছে: ' + err.message;
+      }
+    });
+
+    document.getElementById('btn-pdf-read-aloud').addEventListener('click', () => {
+      const txt = document.getElementById('pdf-extracted-text').value.trim();
+      if (!txt) return showToast('প্রথমে পৃষ্ঠার লেখা বের করুন।');
+      speakSingleText(txt);
+    });
+
+    document.getElementById('btn-pdf-to-reader').addEventListener('click', () => {
+      const txt = document.getElementById('pdf-extracted-text').value.trim();
+      if (!txt) return showToast('নেওয়ার মতো কোনো লেখা নেই।');
+      readerTextarea.value = txt;
+      updateReaderAnalysis();
+      navigateTo('reader');
+    });
+
+    document.getElementById('btn-pdf-save-lib').addEventListener('click', async () => {
+      if (!currentPdfFile) return;
+      if (currentPdfFile.size > 25 * 1024 * 1024) {
+        return showToast('২৫ MB-এর বড় PDF ব্রাউজারে সেভ করা নিরাপদ নয়।');
+      }
+      const buffer = await currentPdfFile.arrayBuffer();
+      await dbPut('library', {
+        id: 'lib_' + Date.now(),
+        type: 'pdf',
+        title: currentPdfFile.name,
+        pdfData: buffer,
+        lang: 'pdf',
+        favorite: false,
+        createdAt: Date.now()
+      });
+      showToast('PDF ফাইলটি লাইব্রেরিতে সংরক্ষিত হয়েছে!');
+    });
+
+    /* =====================================================================
+       8. PRONUNCIATION LAB (OFFLINE DICTIONARY + TRANSLITERATION + API)
+       ===================================================================== */
+    const LOCAL_DICTIONARY = {
+      'beautiful': { lang: 'English', meaning: 'সুন্দর, মনোরম', bnPron: 'বিউ-টি-ফুল' },
+      'book': { lang: 'English', meaning: 'বই, পুস্তক', bnPron: 'বুক' },
+      'knowledge': { lang: 'English', meaning: 'জ্ঞান, বিদ্যা', bnPron: 'ন-লেজ' },
+      'education': { lang: 'English', meaning: 'শিক্ষা', bnPron: 'এ-ডু-কে-শন' },
+      'student': { lang: 'English', meaning: 'শিক্ষার্থী, ছাত্র/ছাত্রী', bnPron: 'স্টু-ডেন্ট' },
+      'teacher': { lang: 'English', meaning: 'শিক্ষক', bnPron: 'টি-চার' },
+      'read': { lang: 'English', meaning: 'পড়া', bnPron: 'রিড' },
+      'listen': { lang: 'English', meaning: 'শোনা', bnPron: 'লি-সেন' },
+      'learn': { lang: 'English', meaning: 'শেখা', bnPron: 'লার্ন' },
+      'success': { lang: 'English', meaning: 'সাফল্য', bnPron: 'সাক-সেস' },
+      'كِتَابٌ': { lang: 'Arabic (العربية)', meaning: 'বই, কিতাব', bnPron: 'কিতাবুন' },
+      'كتاب': { lang: 'Arabic (العربية)', meaning: 'বই, কিতাব', bnPron: 'কিতাব' },
+      'اَلْحَمْدُ لِلَّهِ': { lang: 'Arabic (العربية)', meaning: 'সমস্ত প্রশংসা আল্লাহর জন্য', bnPron: 'আলহামদু লিল্লাহ' },
+      'مَدْرَسَةٌ': { lang: 'Arabic (العربية)', meaning: 'বিদ্যালয়, মাদ্রাসা', bnPron: 'মাদরাসাতুন' },
+      'عِلْمٌ': { lang: 'Arabic (العربية)', meaning: 'জ্ঞান, ইলম', bnPron: 'ইলমুন' },
+      'قَلَمٌ': { lang: 'Arabic (العربية)', meaning: 'কলম', bnPron: 'ক্বালামুন' },
+      'سَلَامٌ': { lang: 'Arabic (العربية)', meaning: 'শান্তি', bnPron: 'সালামুন' }
+    };
+
+    function approximateArabicToBangla(arText) {
+      const map = {
+        'ا': 'আ', 'أ': 'আ', 'إ': 'ই', 'آ': 'আ', 'ب': 'ব', 'ت': 'ত', 'ث': 'ছ',
+        'ج': 'জ', 'ح': 'হ', 'خ': 'খ', 'د': 'দ', 'ذ': 'য', 'ر': 'র', 'ز': 'য',
+        'س': 'স', 'ش': 'শ', 'ص': 'স', 'ض': 'দ', 'ط': 'ত', 'ظ': 'য', 'ع': 'আ',
+        'غ': 'গ', 'ف': 'ফ', 'ق': 'ক্ব', 'ক': 'ক', 'ك': 'ক', 'ل': 'ল', 'ম': 'ম', 'م': 'ম',
+        'ن': 'ন', 'ه': 'হ', 'ة': 'ত', 'و': 'ও/উ', 'ي': 'ই/য়', 'ى': 'আ',
+        'َ': 'া', 'ِ': 'ি', 'ُ': 'ু', 'ً': 'ান', 'ٍ': 'িন', 'ٌ': 'ুন', 'ْ': '', 'ّ': ''
+      };
+      let out = '';
+      for (const ch of arText) {
+        out += map[ch] !== undefined ? map[ch] : ch;
+      }
+      return out + ' (আনুমানিক ধ্বনিভিত্তিক রূপ)';
+    }
+
+    let lastPronResult = null;
+
+    async function lookupWordPronunciation() {
+      const rawWord = document.getElementById('pron-word-input').value.trim();
+      if (!rawWord) return showToast('অনুগ্রহ করে একটি শব্দ লিখুন।');
+
+      const langChoice = document.getElementById('pron-lang-select').value;
+      const detected = langChoice === 'auto' ? detectLanguage(rawWord) : langChoice;
+      const key = rawWord.toLowerCase();
+
+      const resCard = document.getElementById('pron-result-card');
+      const resWord = document.getElementById('pron-res-word');
+      const resLang = document.getElementById('pron-res-lang');
+      const resMeaning = document.getElementById('pron-res-meaning');
+      const resBnPron = document.getElementById('pron-res-bn-pron');
+      const resPhoneticRow = document.getElementById('pron-res-phonetic-row');
+      const resPhonetic = document.getElementById('pron-res-phonetic');
+
+      resCard.style.display = 'block';
+      resWord.textContent = rawWord;
+      resWord.dir = detected === 'ar-SA' ? 'rtl' : 'ltr';
+      resLang.textContent = detected === 'ar-SA' ? 'العربية (Arabic)' : 'English';
+      resPhoneticRow.style.display = 'none';
+
+      // 1. Check Local Dictionary
+      if (LOCAL_DICTIONARY[rawWord] || LOCAL_DICTIONARY[key]) {
+        const item = LOCAL_DICTIONARY[rawWord] || LOCAL_DICTIONARY[key];
+        resMeaning.textContent = item.meaning;
+        resBnPron.textContent = item.bnPron;
+        lastPronResult = { word: rawWord, meaning: item.meaning, bnPron: item.bnPron, lang: detected };
+        return;
+      }
+
+      // 2. Arabic Fallback
+      if (detected === 'ar-SA') {
+        const approx = approximateArabicToBangla(rawWord);
+        resMeaning.textContent = 'অফলাইন অভিধানে এই আরবি শব্দের নির্দিষ্ট বাংলা অর্থ সংরক্ষিত নেই।';
+        resBnPron.textContent = approx;
+        lastPronResult = { word: rawWord, meaning: 'অনির্ধারিত', bnPron: approx, lang: detected };
+        return;
+      }
+
+      // 3. Optional Free Online Dictionary API for English
+      resMeaning.textContent = 'অনুসন্ধান করা হচ্ছে...';
+      resBnPron.textContent = 'অডিও শুনে উচ্চারণ অনুসরণ করুন';
+
+      if (navigator.onLine && detected === 'en-US') {
+        try {
+          const resp = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(key)}`);
+          if (resp.ok) {
+            const data = await resp.json();
+            const entry = data[0];
+            const phonetic = entry.phonetic || (entry.phonetics && entry.phonetics.find(p => p.text)?.text) || '';
+            const def = entry.meanings?.[0]?.definitions?.[0]?.definition || 'অর্থ পাওয়া যায়নি';
+            resMeaning.textContent = `English Definition: ${def}`;
+            if (phonetic) {
+              resPhoneticRow.style.display = 'block';
+              resPhonetic.textContent = phonetic;
+            }
+            lastPronResult = { word: rawWord, meaning: def, bnPron: phonetic || 'Audio Available', lang: detected };
+            return;
+          }
+        } catch {}
+      }
+
+      resMeaning.textContent = 'এই মুহূর্তে নিশ্চিত বাংলা অর্থ পাওয়া যায়নি (অনুমান এড়ানো হয়েছে)।';
+      resBnPron.textContent = 'সঠিক উচ্চারণের জন্য নিচের "শব্দটি শুনুন" বাটন ব্যবহার করুন।';
+      lastPronResult = { word: rawWord, meaning: 'অর্থ সংরক্ষিত নেই', bnPron: 'অডিও উচ্চারণ', lang: detected };
+    }
+
+    window.quickLookup = function(word) {
+      document.getElementById('pron-word-input').value = word;
+      lookupWordPronunciation();
+      speakSingleText(word, 0.9);
+    };
+
+    document.getElementById('btn-pron-search').addEventListener('click', lookupWordPronunciation);
+    document.getElementById('btn-pron-listen').addEventListener('click', () => {
+      const w = document.getElementById('pron-word-input').value.trim();
+      if (!w) return showToast('প্রথমে একটি শব্দ লিখুন।');
+      const l = document.getElementById('pron-lang-select').value;
+      speakSingleText(w, 0.95, l === 'auto' ? null : l);
+    });
+    document.getElementById('btn-pron-slow').addEventListener('click', () => {
+      const w = document.getElementById('pron-word-input').value.trim();
+      if (!w) return showToast('প্রথমে একটি শব্দ লিখুন।');
+      const l = document.getElementById('pron-lang-select').value;
+      speakSingleText(w, 0.6, l === 'auto' ? null : l);
+    });
+    document.getElementById('btn-pron-save').addEventListener('click', async () => {
+      const w = document.getElementById('pron-word-input').value.trim();
+      if (!w) return showToast('সংরক্ষণ করার জন্য শব্দ লিখুন।');
+      await dbPut('library', {
+        id: 'lib_' + Date.now(),
+        type: 'word',
+        title: w,
+        content: lastPronResult ? `${lastPronResult.meaning} | উচ্চারণ: ${lastPronResult.bnPron}` : w,
+        lang: getLangShortCode(detectLanguage(w)),
+        favorite: true,
+        createdAt: Date.now()
+      });
+      showToast('শব্দটি লাইব্রেরিতে সংরক্ষিত হয়েছে!');
+    });
+
+    /* =====================================================================
+       9. SENTENCE PRACTICE MODE
+       ===================================================================== */
+    let practiceSentences = [];
+    let practiceIdx = 0;
+
+    function loadPracticeSentences() {
+      const raw = document.getElementById('prac-source-text').value.trim();
+      if (!raw) return showToast('অনুশীলনের জন্য কিছু বাক্য লিখুন।');
+      practiceSentences = splitIntoSentences(raw);
+      practiceIdx = 0;
+      document.getElementById('prac-stage').style.display = 'block';
+      renderPracticeSentence();
+    }
+
+    function renderPracticeSentence() {
+      if (practiceSentences.length === 0) return;
+      const sent = practiceSentences[practiceIdx];
+      const sentEl = document.getElementById('prac-current-sentence');
+      sentEl.textContent = sent;
+      sentEl.dir = detectLanguage(sent) === 'ar-SA' ? 'rtl' : 'ltr';
+      document.getElementById('prac-counter').textContent = `বাক্য: ${practiceIdx + 1} / ${practiceSentences.length}`;
+
+      // Highlight longer/difficult words (7+ characters)
+      const words = sent.split(/\s+/).filter(w => w.replace(/[^a-zA-Z\u0980-\u09FF\u0600-\u06FF]/g, '').length >= 7);
+      const diffWrap = document.getElementById('prac-difficult-words');
+      if (words.length > 0) {
+        diffWrap.innerHTML = '<small style="color:var(--text-muted);display:block;margin-bottom:6px;">কঠিন শব্দ (ক্লিক করে শুনুন):</small>' +
+          words.map(w => `<button class="btn btn-outline btn-sm" style="margin:2px;" onclick="speakSingleText('${escapeHTML(w)}', 0.8)">${escapeHTML(w)}</button>`).join('');
+      } else {
+        diffWrap.innerHTML = '';
+      }
+    }
+
+    document.getElementById('btn-prac-load').addEventListener('click', loadPracticeSentences);
+    document.getElementById('btn-prac-prev').addEventListener('click', () => {
+      if (practiceIdx > 0) practiceIdx--;
+      renderPracticeSentence();
+    });
+    document.getElementById('btn-prac-next').addEventListener('click', () => {
+      if (practiceIdx < practiceSentences.length - 1) practiceIdx++;
+      renderPracticeSentence();
+    });
+    document.getElementById('btn-prac-repeat').addEventListener('click', () => {
+      if (practiceSentences[practiceIdx]) speakSingleText(practiceSentences[practiceIdx], 1.0);
+    });
+    document.getElementById('btn-prac-slow').addEventListener('click', () => {
+      if (practiceSentences[practiceIdx]) speakSingleText(practiceSentences[practiceIdx], 0.65);
+    });
+    document.getElementById('btn-prac-bookmark').addEventListener('click', async () => {
+      const sent = practiceSentences[practiceIdx];
+      if (!sent) return;
+      await dbPut('library', {
+        id: 'lib_' + Date.now(),
+        type: 'sentence',
+        title: sent.slice(0, 45),
+        content: sent,
+        lang: getLangShortCode(detectLanguage(sent)),
+        favorite: true,
+        createdAt: Date.now()
+      });
+      showToast('বাক্যটি বুকমার্ক করে লাইব্রেরিতে রাখা হয়েছে!');
+    });
+    document.getElementById('btn-prac-to-editor').addEventListener('click', () => {
+      const sent = practiceSentences[practiceIdx];
+      if (!sent) return;
+      readerTextarea.value = sent;
+      updateReaderAnalysis();
+      navigateTo('reader');
+    });
+
+    /* =====================================================================
+       10. MY LIBRARY (INDEXEDDB)
+       ===================================================================== */
+    async function renderLibrary() {
+      const container = document.getElementById('library-list-container');
+      const items = await dbGetAll('library');
+      const search = document.getElementById('lib-search').value.toLowerCase();
+      const filter = document.getElementById('lib-filter-type').value;
+      const sort = document.getElementById('lib-sort').value;
+
+      let filtered = items.filter(item => {
+        const matchSearch = item.title.toLowerCase().includes(search) || (item.content && item.content.toLowerCase().includes(search));
+        if (!matchSearch) return false;
+        if (filter === 'favorite') return item.favorite;
+        if (filter !== 'all') return item.type === filter;
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (sort === 'oldest') return a.createdAt - b.createdAt;
+        if (sort === 'az') return a.title.localeCompare(b.title);
+        return b.createdAt - a.createdAt;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);">লাইব্রেরিতে কোনো আইটেম পাওয়া যায়নি।</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(item => `
+        <div class="item-row">
+          <div style="flex:1;min-width:200px;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span class="badge">${escapeHTML(item.type.toUpperCase())}</span>
+              <strong>${escapeHTML(item.title)}</strong>
+              ${item.favorite ? '<span>⭐</span>' : ''}
+            </div>
+            <p style="font-size:0.86rem;color:var(--text-muted);margin-top:4px;">
+              ${item.content ? escapeHTML(item.content.slice(0, 110)) + (item.content.length > 110 ? '...' : '') : 'PDF ডকুমেন্ট'}
+            </p>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="openLibraryItem('${item.id}')">খুলুন</button>
+            <button class="btn btn-outline btn-sm" onclick="toggleFavoriteLib('${item.id}')">${item.favorite ? '★' : '☆'}</button>
+            <button class="btn btn-outline btn-sm" onclick="renameLibraryItem('${item.id}')">নাম বদলান</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteLibraryItem('${item.id}')">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.openLibraryItem = async function(id) {
+      const items = await dbGetAll('library');
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      if (item.type === 'pdf' && item.pdfData) {
+        navigateTo('pdf');
+        loadPDFArrayBuffer(item.pdfData);
+      } else {
+        readerTextarea.value = item.content || item.title;
+        updateReaderAnalysis();
+        navigateTo('reader');
+      }
+    };
+
+    window.toggleFavoriteLib = async function(id) {
+      const items = await dbGetAll('library');
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      item.favorite = !item.favorite;
+      await dbPut('library', item);
+      renderLibrary();
+    };
+
+    window.renameLibraryItem = async function(id) {
+      const items = await dbGetAll('library');
+      const item = items.find(i => i.id === id);
+      if (!item) return;
+      const newName = prompt('নতুন নাম লিখুন:', item.title);
+      if (newName && newName.trim()) {
+        item.title = newName.trim();
+        await dbPut('library', item);
+        renderLibrary();
+        showToast('নাম পরিবর্তন করা হয়েছে।');
+      }
+    };
+
+    window.deleteLibraryItem = async function(id) {
+      if (!confirm('আপনি কি নিশ্চিতভাবে এই ফাইলটি লাইব্রেরি থেকে মুছে ফেলতে চান?')) return;
+      await dbDelete('library', id);
+      renderLibrary();
+      showToast('আইটেমটি মুছে ফেলা হয়েছে।');
+    };
+
+    document.getElementById('lib-search').addEventListener('input', renderLibrary);
+    document.getElementById('lib-filter-type').addEventListener('change', renderLibrary);
+    document.getElementById('lib-sort').addEventListener('change', renderLibrary);
+    document.getElementById('btn-lib-new-text').addEventListener('click', () => navigateTo('reader'));
+
+    /* =====================================================================
+       11. PERSONAL NOTES
+       ===================================================================== */
+    let editingNoteId = null;
+
+    document.getElementById('btn-save-note').addEventListener('click', async () => {
+      const title = document.getElementById('note-title').value.trim();
+      const body = document.getElementById('note-body').value.trim();
+      const imgFile = document.getElementById('note-image').files[0];
+
+      if (!title || !body) return showToast('নোটের শিরোনাম এবং বিবরণ উভয়ই লিখুন।');
+
+      let imageDataUrl = null;
+      if (imgFile) {
+        imageDataUrl = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = e => res(e.target.result);
+          r.readAsDataURL(imgFile);
+        });
+      }
+
+      const noteObj = {
+        id: editingNoteId || ('note_' + Date.now()),
+        title,
+        body,
+        image: imageDataUrl,
+        updatedAt: Date.now()
+      };
+
+      await dbPut('notes', noteObj);
+      editingNoteId = null;
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+      document.getElementById('note-image').value = '';
+      renderNotes();
+      showToast('নোট সংরক্ষিত হয়েছে!');
+    });
+
+    document.getElementById('btn-clear-note-form').addEventListener('click', () => {
+      editingNoteId = null;
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-body').value = '';
+      document.getElementById('note-image').value = '';
+    });
+
+    async function renderNotes() {
+      const container = document.getElementById('notes-list-container');
+      const notes = await dbGetAll('notes');
+      const query = document.getElementById('note-search').value.toLowerCase();
+      const filtered = notes.filter(n => n.title.toLowerCase().includes(query) || n.body.toLowerCase().includes(query))
+                            .sort((a, b) => b.updatedAt - a.updatedAt);
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);">কোনো ব্যক্তিগত নোট সংরক্ষিত নেই।</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <div class="item-row" style="align-items:flex-start;">
+          <div style="flex:1;">
+            <strong>${escapeHTML(n.title)}</strong>
+            <p style="font-size:0.9rem;margin-top:6px;white-space:pre-wrap;">${escapeHTML(n.body)}</p>
+            ${n.image ? `<img src="${n.image}" alt="Attached Note Image" style="max-width:180px;border-radius:10px;margin-top:8px;" />` : ''}
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="speakNoteAloud('${n.id}')">🔊 শুনুন</button>
+            <button class="btn btn-outline btn-sm" onclick="editNote('${n.id}')">✏️ এডিট</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteNote('${n.id}')">🗑️ মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.speakNoteAloud = async function(id) {
+      const notes = await dbGetAll('notes');
+      const note = notes.find(n => n.id === id);
+      if (note) speakSingleText(note.title + '। ' + note.body);
+    };
+
+    window.editNote = async function(id) {
+      const notes = await dbGetAll('notes');
+      const note = notes.find(n => i.id === id);
+      if (!note) return;
+      editingNoteId = note.id;
+      document.getElementById('note-title').value = note.title;
+      document.getElementById('note-body').value = note.body;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteNote = async function(id) {
+      if (!confirm('এই নোটটি মুছে ফেলতে চান?')) return;
+      await dbDelete('notes', id);
+      renderNotes();
+      showToast('নোট মুছে ফেলা হয়েছে।');
+    };
+
+    document.getElementById('note-search').addEventListener('input', renderNotes);
+
+    /* =====================================================================
+       12. HISTORY, REPORTS & DASHBOARD STATS
+       ===================================================================== */
+    function renderHistory() {
+      const container = document.getElementById('history-list-container');
+      const search = document.getElementById('hist-search').value.toLowerCase();
+      const langFilter = document.getElementById('hist-filter-lang').value;
+
+      const filtered = readingHistory.filter(h => {
+        const matchText = h.docName.toLowerCase().includes(search);
+        const matchLang = langFilter === 'all' || h.lang === langFilter;
+        return matchText && matchLang;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '<p style="color:var(--text-muted);">কোনো পড়ার ইতিহাস পাওয়া যায়নি।</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(h => `
+        <div class="item-row">
+          <div>
+            <strong>${escapeHTML(h.docName)}</strong>
+            <div style="font-size:0.82rem;color:var(--text-muted);margin-top:4px;">
+              ভাষা: <span class="badge">${h.lang.toUpperCase()}</span> • 
+              শব্দ: ${h.wordCount} • সময়: ${Math.ceil(h.durationSec / 60)} মিনিট • 
+              তারিখ: ${new Date(h.date).toLocaleDateString('bn-BD')}
+            </div>
+          </div>
+          <div class="btn-group">
+            <button class="btn btn-secondary btn-sm" onclick="continueHistoryItem('${h.id}')">▶️ আবার পড়ুন</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteHistoryItem('${h.id}')">মুছুন</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.continueHistoryItem = function(id) {
+      const item = readingHistory.find(h => h.id === id);
+      if (!item) return;
+      readerTextarea.value = item.fullText || item.docName;
+      updateReaderAnalysis();
+      navigateTo('reader');
+    };
+
+    window.deleteHistoryItem = function(id) {
+      readingHistory = readingHistory.filter(h => h.id !== id);
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(readingHistory));
+      renderHistory();
+      updateDashboardStats();
+    };
+
+    document.getElementById('btn-clear-all-history').addEventListener('click', () => {
+      if (!confirm('সম্পূর্ণ পড়ার ইতিহাস মুছে ফেলতে চান?')) return;
+      readingHistory = [];
+      localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(readingHistory));
+      renderHistory();
+      updateDashboardStats();
+      showToast('সব ইতিহাস মুছে ফেলা হয়েছে।');
+    });
+
+    document.getElementById('hist-search').addEventListener('input', renderHistory);
+    document.getElementById('hist-filter-lang').addEventListener('change', renderHistory);
+
+    function updateDashboardStats() {
+      const todayStr = new Date().toDateString();
+      const todaySessions = readingHistory.filter(h => new Date(h.date).toDateString() === todayStr).length;
+      const totalSec = readingHistory.reduce((acc, h) => acc + (h.durationSec || 0), 0);
+      const totalWords = readingHistory.reduce((acc, h) => acc + (h.wordCount || 0), 0);
+
+      document.getElementById('dash-today-sessions').textContent = todaySessions;
+      document.getElementById('dash-total-time').textContent = Math.round(totalSec / 60) + ' মিনিট';
+      document.getElementById('dash-total-words').textContent = totalWords;
+
+      const recentEl = document.getElementById('home-recent-history');
+      if (readingHistory.length === 0) {
+        recentEl.innerHTML = '<p style="color:var(--text-muted);">এখনো কোনো পড়ার ইতিহাস তৈরি হয়নি।</p>';
+      } else {
+        recentEl.innerHTML = readingHistory.slice(0, 3).map(h => `
+          <div class="item-row">
+            <div>
+              <strong>${escapeHTML(h.docName)}</strong>
+              <small style="display:block;color:var(--text-muted);">${h.wordCount} শব্দ • ${new Date(h.date).toLocaleDateString('bn-BD')}</small>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="continueHistoryItem('${h.id}')">চালিয়ে যান</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderReports() {
+      const totalSessions = readingHistory.length;
+      const totalSec = readingHistory.reduce((acc, h) => acc + (h.durationSec || 0), 0);
+      const totalWords = readingHistory.reduce((acc, h) => acc + (h.wordCount || 0), 0);
+      const bnCount = readingHistory.filter(h => h.lang === 'bn').length;
+      const enCount = readingHistory.filter(h => h.lang === 'en').length;
+      const arCount = readingHistory.filter(h => h.lang === 'ar').length;
+
+      document.getElementById('rep-total-sessions').textContent = totalSessions;
+      document.getElementById('rep-total-time').textContent = Math.round(totalSec / 60) + ' মি.';
+      document.getElementById('rep-total-words').textContent = totalWords;
+      document.getElementById('rep-bn-sessions').textContent = bnCount;
+      document.getElementById('rep-en-sessions').textContent = enCount;
+      document.getElementById('rep-ar-sessions').textContent = arCount;
+
+      // Real last 7 days activity
+      const barsContainer = document.getElementById('weekly-activity-bars');
+      let html = '';
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const dStr = d.toDateString();
+        const dayWords = readingHistory
+          .filter(h => new Date(h.date).toDateString() === dStr)
+          .reduce((sum, h) => sum + (h.wordCount || 0), 0);
+        const pct = Math.min(100, Math.round((dayWords / 500) * 100));
+        html += `
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+              <span>${d.toLocaleDateString('bn-BD', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+              <strong>${dayWords} শব্দ</strong>
+            </div>
+            <div class="progress-wrap" style="height:9px;margin:4px 0;">
+              <div class="progress-bar" style="width:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }
+      barsContainer.innerHTML = html;
+    }
+
+    document.getElementById('btn-export-report-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(readingHistory, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ReadMate_Report_${Date.now()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    /* =====================================================================
+       13. PROFILE, SETTINGS, NOTICE, CUSTOM BUTTONS & BACKUP
+       ===================================================================== */
+    function applySettingsToUI() {
+      document.documentElement.setAttribute('data-theme', appSettings.theme);
+      document.documentElement.style.setProperty('--base-font-size', appSettings.fontSize);
+
+      document.getElementById('set-theme').value = appSettings.theme;
+      document.getElementById('set-font-size').value = appSettings.fontSize;
+      document.getElementById('set-default-lang').value = appSettings.defaultLang;
+      document.getElementById('set-default-speed').value = appSettings.defaultSpeed;
+      document.getElementById('set-highlight-mode').checked = appSettings.highlightMode;
+      document.getElementById('set-autosave').checked = appSettings.autoSave;
+
+      ttsLangSelect.value = appSettings.defaultLang;
+      ttsSpeedSelect.value = appSettings.defaultSpeed;
+      document.getElementById('speed-val').textContent = appSettings.defaultSpeed + 'x';
+    }
+
+    function applyProfileToUI() {
+      document.getElementById('home-user-name').textContent = appProfile.name;
+      document.getElementById('prof-name').value = appProfile.name;
+      document.getElementById('prof-role').value = appProfile.role;
+      document.getElementById('prof-bio').value = appProfile.bio || '';
+      document.getElementById('profile-avatar-preview').src = appProfile.avatar || 'icon.svg';
+    }
+
+    function renderHomeNotice() {
+      const container = document.getElementById('home-notice-container');
+      document.getElementById('notice-text-input').value = appNotice.text || '';
+      if (appNotice.enabled && appNotice.text) {
+        container.innerHTML = `
+          <div class="notice-banner" role="region" aria-label="নোটিশ বোর্ড">
+            <div>
+              <strong style="display:block;font-size:0.9rem;color:#7DD3FC;">📢 নোটিশ বোর্ড:</strong>
+              <p style="margin-top:4px;font-size:0.95rem;">${escapeHTML(appNotice.text)}</p>
+            </div>
+          </div>
+        `;
+      } else {
+        container.innerHTML = '';
+      }
+    }
+
+    document.getElementById('btn-notice-save').addEventListener('click', () => {
+      appNotice.text = document.getElementById('notice-text-input').value.trim();
+      appNotice.enabled = true;
+      localStorage.setItem(STORAGE_KEYS.NOTICE, JSON.stringify(appNotice));
+      renderHomeNotice();
+      showToast('নোটিশ আপডেট করা হয়েছে!');
+    });
+
+    document.getElementById('btn-notice-toggle').addEventListener('click', () => {
+      appNotice.enabled = !appNotice.enabled;
+      localStorage.setItem(STORAGE_KEYS.NOTICE, JSON.stringify(appNotice));
+      renderHomeNotice();
+      showToast(appNotice.enabled ? 'নোটিশ চালু করা হয়েছে।' : 'নোটিশ বন্ধ করা হয়েছে।');
+    });
+
+    document.getElementById('btn-notice-delete').addEventListener('click', () => {
+      appNotice = { text: '', enabled: false };
+      localStorage.setItem(STORAGE_KEYS.NOTICE, JSON.stringify(appNotice));
+      renderHomeNotice();
+      showToast('নোটিশ মুছে ফেলা হয়েছে।');
+    });
+
+    // Custom Button Builder with URL Validation
+    function isValidSafeURL(urlStr) {
+      try {
+        const u = new URL(urlStr);
+        return u.protocol === 'https:' || u.protocol === 'http:';
+      } catch {
+        return false;
+      }
+    }
+
+    function renderCustomButtons() {
+      const homeWrap = document.getElementById('custom-buttons-home');
+      const footerWrap = document.getElementById('custom-buttons-footer');
+      const listWrap = document.getElementById('custom-buttons-list');
+
+      homeWrap.innerHTML = '';
+      footerWrap.innerHTML = '';
+
+      customButtons.forEach(btn => {
+        const anchor = `<a href="${escapeHTML(btn.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">${escapeHTML(btn.icon)} ${escapeHTML(btn.name)}</a>`;
+        if (btn.location === 'home') homeWrap.innerHTML += anchor;
+        else footerWrap.innerHTML += anchor;
+      });
+
+      listWrap.innerHTML = customButtons.map(btn => `
+        <div class="item-row">
+          <span>${escapeHTML(btn.icon)} <strong>${escapeHTML(btn.name)}</strong> (${escapeHTML(btn.url)})</span>
+          <button class="btn btn-danger btn-sm" onclick="deleteCustomButton('${btn.id}')">মুছুন</button>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('btn-add-custom-btn').addEventListener('click', () => {
+      const name = document.getElementById('cb-name').value.trim();
+      const icon = document.getElementById('cb-icon').value;
+      const url = document.getElementById('cb-url').value.trim();
+      const location = document.getElementById('cb-location').value;
+
+      if (!name) return showToast('বাটনের নাম দিন।');
+      if (!isValidSafeURL(url)) return showToast('ত্রুটি: অনুগ্রহ করে সঠিক HTTPS বা HTTP URL দিন।');
+
+      customButtons.push({ id: 'cb_' + Date.now(), name, icon, url, location });
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_BTNS, JSON.stringify(customButtons));
+      document.getElementById('cb-name').value = '';
+      document.getElementById('cb-url').value = '';
+      renderCustomButtons();
+      showToast('কাস্টম বাটন যোগ করা হয়েছে!');
+    });
+
+    window.deleteCustomButton = function(id) {
+      customButtons = customButtons.filter(b => b.id !== id);
+      localStorage.setItem(STORAGE_KEYS.CUSTOM_BTNS, JSON.stringify(customButtons));
+      renderCustomButtons();
+    };
+
+    // Theme & Settings Save
+    document.getElementById('theme-toggle-top').addEventListener('click', () => {
+      appSettings.theme = appSettings.theme === 'light' ? 'dark' : 'light';
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+      applySettingsToUI();
+    });
+
+    document.getElementById('btn-save-settings').addEventListener('click', () => {
+      appSettings.theme = document.getElementById('set-theme').value;
+      appSettings.fontSize = document.getElementById('set-font-size').value;
+      appSettings.defaultLang = document.getElementById('set-default-lang').value;
+      appSettings.defaultSpeed = document.getElementById('set-default-speed').value;
+      appSettings.highlightMode = document.getElementById('set-highlight-mode').checked;
+      appSettings.autoSave = document.getElementById('set-autosave').checked;
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+      applySettingsToUI();
+      showToast('সেটিংস সংরক্ষিত হয়েছে!');
+    });
+
+    // Profile Save
+    document.getElementById('profile-photo-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        appProfile.avatar = ev.target.result;
+        document.getElementById('profile-avatar-preview').src = appProfile.avatar;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('btn-save-profile').addEventListener('click', () => {
+      appProfile.name = document.getElementById('prof-name').value.trim() || 'Salman Farshi';
+      appProfile.role = document.getElementById('prof-role').value.trim() || 'Student';
+      appProfile.bio = document.getElementById('prof-bio').value.trim();
+      localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(appProfile));
+      applyProfileToUI();
+      showToast('প্রোফাইল আপডেট হয়েছে!');
+    });
+
+    // Storage Estimate, Backup Export/Import & Reset
+    async function updateStorageEstimate() {
+      const el = document.getElementById('storage-usage-text');
+      if (navigator.storage && navigator.storage.estimate) {
+        const est = await navigator.storage.estimate();
+        const usedMB = (est.usage / (1024 * 1024)).toFixed(2);
+        el.textContent = `বর্তমান ব্যবহৃত ব্রাউজার স্টোরেজ: প্রায় ${usedMB} MB`;
+      } else {
+        el.textContent = 'স্থানীয় ব্রাউজার স্টোরেজ সক্রিয় রয়েছে।';
+      }
+    }
+
+    document.getElementById('btn-export-backup').addEventListener('click', async () => {
+      const libItems = await dbGetAll('library');
+      const notes = await dbGetAll('notes');
+      // Exclude binary PDF buffers from JSON text backup to keep file lightweight
+      const cleanLib = libItems.filter(i => i.type !== 'pdf');
+      const backupData = {
+        app: 'ReadMate',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        settings: appSettings,
+        profile: appProfile,
+        notice: appNotice,
+        history: readingHistory,
+        customButtons,
+        library: cleanLib,
+        notes
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ReadMate_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('সম্পূর্ণ ব্যাকআপ ডাউনলোড হয়েছে!');
+    });
+
+    document.getElementById('import-backup-input').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (data.app !== 'ReadMate' || !data.settings) {
+          throw new Error('অবৈধ ব্যাকআপ ফাইল।');
+        }
+        appSettings = data.settings;
+        appProfile = data.profile || appProfile;
+        appNotice = data.notice || appNotice;
+        readingHistory = Array.isArray(data.history) ? data.history : [];
+        customButtons = Array.isArray(data.customButtons) ? data.customButtons : [];
+
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(appSettings));
+        localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(appProfile));
+        localStorage.setItem(STORAGE_KEYS.NOTICE, JSON.stringify(appNotice));
+        localStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(readingHistory));
+        localStorage.setItem(STORAGE_KEYS.CUSTOM_BTNS, JSON.stringify(customButtons));
+
+        if (Array.isArray(data.library)) {
+          for (const item of data.library) await dbPut('library', item);
+        }
+        if (Array.isArray(data.notes)) {
+          for (const note of data.notes) await dbPut('notes', note);
+        }
+
+        applySettingsToUI();
+        applyProfileToUI();
+        renderHomeNotice();
+        renderCustomButtons();
+        updateDashboardStats();
+        showToast('ব্যাকআপ সফলভাবে পুনরুদ্ধার করা হয়েছে!');
+      } catch (err) {
+        showToast('ব্যাকআপ ইমপোর্ট ত্রুটি: ' + err.message);
+      }
+    });
+
+    document.getElementById('btn-clear-cache').addEventListener('click', async () => {
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        for (const key of keys) await caches.delete(key);
+      }
+      showToast('অ্যাপ ক্যাশ পরিষ্কার করা হয়েছে।');
+    });
+
+    document.getElementById('btn-reset-app').addEventListener('click', async () => {
+      if (!confirm('সতর্কতা: এতে আপনার সব সেভ করা লেখা, নোট, ইতিহাস ও সেটিংস মুছে যাবে। আপনি কি নিশ্চিত?')) return;
+      localStorage.clear();
+      indexedDB.deleteDatabase(DB_NAME);
+      location.reload();
+    });
+
+    /* =====================================================================
+       14. INITIALIZATION & SERVICE WORKER REGISTRATION
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', () => {
+      updateNetworkIndicator();
+      applySettingsToUI();
+      applyProfileToUI();
+      renderHomeNotice();
+      renderCustomButtons();
+      updateDashboardStats();
+
+      const savedDraft = localStorage.getItem(STORAGE_KEYS.DRAFT);
+      if (savedDraft) {
+        readerTextarea.value = savedDraft;
+        updateReaderAnalysis();
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
